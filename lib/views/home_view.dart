@@ -88,12 +88,6 @@ class _HomeViewState extends State<HomeView> {
 
     return SafeArea(
         child: Container(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage('assets/images/illustrations/gradient-bg.png'),
-              fit: BoxFit.cover, // Stretches and zooms the image to cover the entire box without distortion
-            ),
-          ),
           child: SizedBox(
                 height: screenHeight,
                 width: screenWidth,
@@ -112,9 +106,9 @@ class _HomeViewState extends State<HomeView> {
                       children: [
                         SvgPicture.asset(
                           'assets/images/brand/nortegol-logo.svg',
-                          height: 16,
+                          height: 32,
                         ),
-                        VerticalSpacing(32.0),
+                        VerticalSpacing(16.0),
                       ],
                     ),
                   ),
@@ -133,17 +127,13 @@ class _HomeViewState extends State<HomeView> {
                           textScaler: const TextScaler.linear(1.0),
                         ),
                         VerticalSpacing(8.0),
-                        Text.rich(
-                          textScaler: const TextScaler.linear(1.0),
-                          TextSpan(
-                              text: '${userName ?? AppLocalizations.of(context)!.guestTitle}, ',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24.0, fontFamily: 'DMSans', color: Theme.of(context).colorScheme.onSurface),
-                              children: <TextSpan>[
-                                TextSpan(text: AppLocalizations.of(context)!.howAreYouFeelingToday,
-                                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 24.0, fontWeight: FontWeight.normal, fontFamily: 'DMSans'),
-                                )
-                              ]
-                          ),
+                        Text(
+                          "Jesús Esteban", // userName ?? AppLocalizations.of(context)!.guestTitle,
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 24.0,
+                              fontFamily: 'DMSans',
+                              color: Theme.of(context).colorScheme.onSurface),
                         ),
                         // Form(
                         //   key: _formKey,
