@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:nortegol_app/views/disclaimer_view.dart';
+import 'package:nortegol_app/views/components/chip_button.dart';
+import 'package:nortegol_app/views/components/match_card.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:nortegol_app/views/utils/custom-page-router.dart';
 import 'package:nortegol_app/views/utils/shared_prefs.dart';
-import 'package:nortegol_app/views/components/health_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class HomeView extends StatefulWidget {
@@ -187,9 +186,28 @@ class _HomeViewState extends State<HomeView> {
                         //   ),
                         // ),
                         VerticalSpacing(16.0),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              style: Theme.of(context).textTheme.labelSmall,
+                              AppLocalizations.of(context)!.myTeams,
+                            ),
+                            ChipButton(buttonText: AppLocalizations.of(context)!.seeAll)
+                          ],
+                        ),
+                        VerticalSpacing(16.0),
                         Text(
                           style: Theme.of(context).textTheme.labelSmall,
-                            AppLocalizations.of(context)!.myTeams,
+                          AppLocalizations.of(context)!.recentMatches,
+                        ),
+                        VerticalSpacing(16.0),
+                        Column(
+                          children: [
+                            MatchCard(isFinished: true, date: "Marzo 24, 2026", localTeam: "Atalaya F.C.", rivalTeam: "Trigal F.C.", localGoals: 2, rivalGoals: 1, onCardTap: (){},),
+                            VerticalSpacing(8.0),
+                            MatchCard(isFinished: true, date: "Marzo 24, 2026", localTeam: "Atalaya F.C.", rivalTeam: "Trigal F.C.", localGoals: 2, rivalGoals: 1, onCardTap: (){},)
+                          ],
                         ),
                         VerticalSpacing(24.0),
                       ]),
