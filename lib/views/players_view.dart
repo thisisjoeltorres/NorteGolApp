@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/components/player_card.dart';
+import 'package:nortegol_app/views/player_form_view.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -80,6 +81,19 @@ class _PlayersViewState extends State<PlayersView> {
               VerticalSpacing(16.0),
               PlayerCard(
                 onCardTap: () {},
+                onEditTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PlayerFormView(
+                        clubData: {
+                          'clubName': "Atletico Norte F.C.",
+                          'city': "San José de Cúcuta",
+                        },
+                      ),
+                    ),
+                  );
+                },
                 playerName: "John Latorre",
                 playerNumber: "24",
                 teamName: "SUB 14-B",
@@ -89,6 +103,19 @@ class _PlayersViewState extends State<PlayersView> {
               VerticalSpacing(8.0),
               PlayerCard(
                 onCardTap: () {},
+                onEditTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PlayerFormView(
+                        clubData: {
+                          'clubName': "Atletico Norte F.C.",
+                          'city': "San José de Cúcuta",
+                        },
+                      ),
+                    ),
+                  );
+                },
                 playerName: "Alexander Perez",
                 playerNumber: "12",
                 teamName: "SUB 14-A",
@@ -98,6 +125,19 @@ class _PlayersViewState extends State<PlayersView> {
               VerticalSpacing(8.0),
               PlayerCard(
                 onCardTap: () {},
+                onEditTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PlayerFormView(
+                        clubData: {
+                          'clubName': "Atletico Norte F.C.",
+                          'city': "San José de Cúcuta",
+                        },
+                      ),
+                    ),
+                  );
+                },
                 playerName: "Manuel Contreras",
                 playerNumber: "32",
                 teamName: "SUB 14-B",
@@ -109,33 +149,5 @@ class _PlayersViewState extends State<PlayersView> {
         ),
       ),
     );
-  }
-
-  String timeOfDay() {
-    String dayOfTime = 'morning';
-    final now = TimeOfDay.now();
-
-    // Convert current time to DateTime
-    final currentDateTime = DateTime.now();
-
-    if (currentDateTime.hour > 12 && currentDateTime.hour < 18) {
-      dayOfTime = 'afternoon';
-    } else if (currentDateTime.hour >= 18 && currentDateTime.hour < 24) {
-      dayOfTime = 'evening';
-    }
-
-    return dayOfTime;
-  }
-
-  String getLabelForTime(BuildContext context) {
-    String currentTime = timeOfDay();
-
-    if (currentTime == 'morning') {
-      return AppLocalizations.of(context)!.goodMorning;
-    } else if (currentTime == 'afternoon') {
-      return AppLocalizations.of(context)!.goodAfternoon;
-    } else {
-      return AppLocalizations.of(context)!.goodEvening;
-    }
   }
 }

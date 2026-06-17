@@ -3,6 +3,7 @@ import 'package:nortegol_app/views/components/team_card.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:nortegol_app/views/team_form_view.dart';
 
 class TeamsView extends StatefulWidget {
 
@@ -80,6 +81,21 @@ class _TeamsViewState extends State<TeamsView> {
               VerticalSpacing(16.0),
               TeamCard(
                 onCardTap: () {},
+                onEditTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => TeamFormView(
+                        teamData: {
+                          'teamName': "SUB 14-A",
+                          'club': "Atletico Norte F.C.",
+                          'maxPlayers': "25",
+                          'league': "Liga Nortesantandereana de Futbo",
+                        },
+                      ),
+                    ),
+                  );
+                },
                 teamName: "SUB 14-A",
                 clubName: "Atletico Norte F.C.",
                 players: 17,
@@ -88,6 +104,21 @@ class _TeamsViewState extends State<TeamsView> {
               VerticalSpacing(8.0),
               TeamCard(
                 onCardTap: () {},
+                onEditTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => TeamFormView(
+                        teamData: {
+                          'teamName': "SUB 14-B",
+                          'club': "Atletico Norte F.C.",
+                          'maxPlayers': "25",
+                          'league': "Liga Nortesantandereana de Futbo",
+                        },
+                      ),
+                    ),
+                  );
+                },
                 teamName: "SUB 14-B",
                 clubName: "Atletico Norte F.C.",
                 players: 24,

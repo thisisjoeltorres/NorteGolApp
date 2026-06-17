@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nortegol_app/views/club_form_view.dart';
 import 'package:nortegol_app/views/components/club_card.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -55,7 +56,12 @@ class _ClubsViewState extends State<ClubsView> {
                     borderRadius: BorderRadius.circular(16.0),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16.0),
-                      onTap: () => {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => ClubFormView()),
+                        );
+                      },
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16.0),
@@ -80,6 +86,19 @@ class _ClubsViewState extends State<ClubsView> {
               VerticalSpacing(16.0),
               ClubCard(
                 onCardTap: () {},
+                onEditTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ClubFormView(
+                        clubData: {
+                          'clubName': "Atletico Norte F.C.",
+                          'city': "San José de Cúcuta",
+                        },
+                      ),
+                    ),
+                  );
+                },
                 clubName: "Atletico Norte F.C.",
                 city: "San José de Cúcuta",
                 teams: "8",
@@ -88,6 +107,19 @@ class _ClubsViewState extends State<ClubsView> {
               VerticalSpacing(8.0),
               ClubCard(
                 onCardTap: () {},
+                onEditTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ClubFormView(
+                        clubData: {
+                          'clubName': "Atletico Norte F.C.",
+                          'city': "San José de Cúcuta",
+                        },
+                      ),
+                    ),
+                  );
+                },
                 clubName: "Atletico Norte F.C.",
                 city: "San José de Cúcuta",
                 teams: "4",
@@ -98,33 +130,5 @@ class _ClubsViewState extends State<ClubsView> {
         ),
       ),
     );
-  }
-
-  String timeOfDay() {
-    String dayOfTime = 'morning';
-    final now = TimeOfDay.now();
-
-    // Convert current time to DateTime
-    final currentDateTime = DateTime.now();
-
-    if (currentDateTime.hour > 12 && currentDateTime.hour < 18) {
-      dayOfTime = 'afternoon';
-    } else if (currentDateTime.hour >= 18 && currentDateTime.hour < 24) {
-      dayOfTime = 'evening';
-    }
-
-    return dayOfTime;
-  }
-
-  String getLabelForTime(BuildContext context) {
-    String currentTime = timeOfDay();
-
-    if (currentTime == 'morning') {
-      return AppLocalizations.of(context)!.goodMorning;
-    } else if (currentTime == 'afternoon') {
-      return AppLocalizations.of(context)!.goodAfternoon;
-    } else {
-      return AppLocalizations.of(context)!.goodEvening;
-    }
   }
 }

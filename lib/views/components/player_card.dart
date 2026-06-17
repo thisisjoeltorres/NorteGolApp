@@ -4,13 +4,14 @@ import 'package:nortegol_app/views/styles/spaces.dart';
 
 class PlayerCard extends StatelessWidget {
   final VoidCallback onCardTap;
+  final VoidCallback onEditTap;
   final String playerName;
   final String playerNumber;
   final String teamName;
   final String position;
   final bool enabled;
 
-  const PlayerCard({super.key, required this.onCardTap, required this.playerName, required this.playerNumber, required this.teamName, required this.position, required this.enabled});
+  const PlayerCard({super.key, required this.onCardTap, required this.playerName, required this.playerNumber, required this.teamName, required this.position, required this.enabled, required this.onEditTap});
 
   @override
   Widget build(BuildContext context) {
@@ -79,16 +80,38 @@ class PlayerCard extends StatelessWidget {
                   )
                 ],
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Color(0x1606090F),
-                  borderRadius: BorderRadius.circular(16.0),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.all(12.0),
-                  child: Icon(Icons.more_vert_rounded, color: Theme.of(context).colorScheme.onSurface,
+              PopupMenuButton<String>(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                icon: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0x1606090F),
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Icon(
+                      Icons.more_vert_rounded,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                 ),
+                onSelected: (value) {
+                  if (value == 'edit') {
+                    onEditTap(); // Ejecuta la acción de edición
+                  }
+                },
+                itemBuilder: (BuildContext context) => [
+                  PopupMenuItem<String>(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit_outlined, size: 20, color: Colors.black87),
+                        HorizontalSpacing(8.0),
+                        Text('Editar Jugador'),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/clubs_view.dart';
 import 'package:nortegol_app/views/components/bottom-navbar.dart';
 import 'package:nortegol_app/views/home_view.dart';
+import 'package:nortegol_app/views/livematch_view.dart';
 import 'package:nortegol_app/views/players_view.dart';
 import 'package:nortegol_app/views/teams_view.dart';
-import 'package:nortegol_app/views/utils/custom-page-router.dart';
 
 class DashboardView extends StatefulWidget {
   final int customIndex;
@@ -39,6 +39,7 @@ class _DashboardViewState extends State<DashboardView> {
     final List<Widget> _screens = [
       HomeView(),
       ClubsView(),
+      LiveMatchView(),
       TeamsView(),
       PlayersView()
     ];

@@ -18,6 +18,7 @@ class _BottomNavbarState extends State<BottomNavbar> {
   bool isTourCompleted = true;
   GlobalKey homeNavKey = GlobalKey();
   GlobalKey clubNavKey = GlobalKey();
+  GlobalKey liveMatchKey = GlobalKey();
   GlobalKey teamNavKey = GlobalKey();
   GlobalKey playersNavKey = GlobalKey();
 
@@ -42,7 +43,7 @@ class _BottomNavbarState extends State<BottomNavbar> {
   void _startShowcase() {
     WidgetsBinding.instance?.addPostFrameCallback((_) {
       ShowCaseWidget.of(widget.context).startShowCase(
-        [homeNavKey, clubNavKey, teamNavKey, playersNavKey],
+        [homeNavKey, clubNavKey, liveMatchKey, teamNavKey, playersNavKey],
       );
     });
     _updateTourCompletion();
@@ -128,6 +129,37 @@ class _BottomNavbarState extends State<BottomNavbar> {
               ),
             ),
             Showcase(
+              key: liveMatchKey,
+              title: AppLocalizations.of(context)!.tourChat,
+              tooltipBorderRadius: BorderRadius.circular(24.0),
+              tooltipPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+              targetPadding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
+              targetBorderRadius: BorderRadius.circular(32.0),
+              tooltipBackgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+              titlePadding: const EdgeInsets.only(bottom: 8.0),
+              scaleAnimationCurve: Curves.ease,
+              titleTextStyle: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 16.0,
+                fontFamily: 'Inter',
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+              descTextStyle: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 14.0,
+                fontFamily: 'Inter',
+                color: Theme.of(context).colorScheme.tertiary,
+              ),
+              description: AppLocalizations.of(context)!.tourChatDescription,
+              child: GestureDetector(
+                onTap: () => widget.onTap(2),
+                child: NavButton(
+                  icon: Icons.sports_soccer_rounded,
+                  selected: widget.currentIndex == 2,
+                ),
+              ),
+            ),
+            Showcase(
               key: teamNavKey,
               title: AppLocalizations.of(context)!.tourHistory,
               tooltipBorderRadius: BorderRadius.circular(24.0),
@@ -151,10 +183,10 @@ class _BottomNavbarState extends State<BottomNavbar> {
               ),
               description: AppLocalizations.of(context)!.tourHistoryDescription,
               child: GestureDetector(
-                onTap: () => widget.onTap(2),
+                onTap: () => widget.onTap(3),
                 child: NavButton(
                   icon: Icons.groups_rounded,
-                  selected: widget.currentIndex == 2,
+                  selected: widget.currentIndex == 3,
                 ),
               ),
             ),
@@ -182,10 +214,10 @@ class _BottomNavbarState extends State<BottomNavbar> {
               ),
               description: AppLocalizations.of(context)!.tourHistoryDescription,
               child: GestureDetector(
-                onTap: () => widget.onTap(3),
+                onTap: () => widget.onTap(4),
                 child: NavButton(
                   icon: Icons.person_rounded,
-                  selected: widget.currentIndex == 3,
+                  selected: widget.currentIndex == 4,
                 ),
               ),
             ),
