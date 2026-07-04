@@ -1,152 +1,185 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/components/player_card.dart';
 import 'package:nortegol_app/views/player_form_view.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:nortegol_app/views/utils/services/player_service.dart';
 
 class PlayersView extends StatefulWidget {
-
-  const PlayersView(
-      {super.key});
+  const PlayersView({super.key});
 
   @override
   State<PlayersView> createState() => _PlayersViewState();
 }
 
 class _PlayersViewState extends State<PlayersView> {
+  final _service = PlayerService();
+  late Future<List<Map<String, dynamic>>> _futureJugadores;
+
   @override
   void initState() {
     super.initState();
+    _cargarJugadores();
   }
+
+  void _cargarJugadores() {
+    setState(() {
+      _futureJugadores = _service.listarMiembros();
+    });
+  }
+
+  Future<void> _abrirFormulario({Map<String, dynamic>? playerData}) async {
+    final hubocambios = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PlayerFormView(playerData: playerData),
+      ),
+    );
+    if (hubocambios == true) _cargarJugadores();
+  }
+
+  String _labelPosicion(String? p) => switch (p) {
+    'portero'       => 'Portero',
+    'defensa'       => 'Defensa',
+    'mediocampista' => 'Mediocampista',
+    'delantero'     => 'Delantero',
+    _               => 'Sin posición',
+  };
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 32, left: 24, right: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
 
-    return SafeArea(
-      child: SizedBox(
-        height: screenHeight,
-        width: screenWidth,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 32.0, left: 24.0, right: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Text(
+            AppLocalizations.of(context)!.players,
+            style: Theme.of(context).textTheme.displayMedium,
+          ),
+          VerticalSpacing(4),
+          Text(
+            AppLocalizations.of(context)!.playersDescription,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          VerticalSpacing(16),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text(
-                AppLocalizations.of(context)!.players,
-                style: Theme.of(context).textTheme.displayMedium,
-              ),
-              VerticalSpacing(8.0),
-              Text(
-                AppLocalizations.of(context)!.playersDescription,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              VerticalSpacing(16.0),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Material(
-                    borderRadius: BorderRadius.circular(16.0),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16.0),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => PlayerFormView()),
-                        );
-                      },
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16.0),
-                          color: Colors.black,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
-                          child: Text(
-                            AppLocalizations.of(context)!.addAPlayer,
-                            style: TextStyle(
-                              fontSize: 14.0,
-                              fontWeight: FontWeight.w500,
-                              color: Theme.of(context).colorScheme.surface,
-                            ),
-                          ),
+              Material(
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => _abrirFormulario(),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: Colors.black,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 16),
+                      child: Text(
+                        AppLocalizations.of(context)!.addAPlayer,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Theme.of(context).colorScheme.surface,
                         ),
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
-              VerticalSpacing(16.0),
-              PlayerCard(
-                onCardTap: () {},
-                onEditTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PlayerFormView(
-                        clubData: {
-                          'clubName': "Atletico Norte F.C.",
-                          'city': "San José de Cúcuta",
-                        },
-                      ),
-                    ),
-                  );
-                },
-                playerName: "John Latorre",
-                playerNumber: "24",
-                teamName: "SUB 14-B",
-                position: "Delantero",
-                enabled: true,
-              ),
-              VerticalSpacing(8.0),
-              PlayerCard(
-                onCardTap: () {},
-                onEditTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PlayerFormView(
-                        clubData: {
-                          'clubName': "Atletico Norte F.C.",
-                          'city': "San José de Cúcuta",
-                        },
-                      ),
-                    ),
-                  );
-                },
-                playerName: "Alexander Perez",
-                playerNumber: "12",
-                teamName: "SUB 14-A",
-                position: "Lateral",
-                enabled: true,
-              ),
-              VerticalSpacing(8.0),
-              PlayerCard(
-                onCardTap: () {},
-                onEditTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PlayerFormView(
-                        clubData: {
-                          'clubName': "Atletico Norte F.C.",
-                          'city': "San José de Cúcuta",
-                        },
-                      ),
-                    ),
-                  );
-                },
-                playerName: "Manuel Contreras",
-                playerNumber: "32",
-                teamName: "SUB 14-B",
-                position: "Defensa",
-                enabled: false,
-              )
             ],
           ),
-        ),
+
+          VerticalSpacing(16),
+
+          // Lista de jugadores
+
+          Expanded(
+            child: FutureBuilder<List<Map<String, dynamic>>>(
+              future: _futureJugadores,
+              builder: (context, snapshot) {
+
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline_rounded,
+                            size: 48,
+                            color: Theme.of(context).colorScheme.error),
+                        VerticalSpacing(12),
+                        Text('Error al cargar jugadores.',
+                            style: TextStyle(
+                                color: Theme.of(context).colorScheme.error)),
+                        VerticalSpacing(8),
+                        TextButton(
+                          onPressed: _cargarJugadores,
+                          child: const Text('Reintentar'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final jugadores = snapshot.data ?? [];
+
+                if (jugadores.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.person_off_rounded,
+                            size: 48,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.3)),
+                        VerticalSpacing(12),
+                        Text(
+                          'Aún no hay jugadores registrados.',
+                          style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.5)),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return ListView.separated(
+                  itemCount: jugadores.length,
+                  separatorBuilder: (_, __) => VerticalSpacing(8),
+                  itemBuilder: (context, index) {
+                    final j = jugadores[index];
+                    final equipo = j['equipos'];
+                    final teamName = equipo?['nombre_equipo'] as String? ?? 'Sin equipo';
+
+                    return PlayerCard(
+                      onCardTap:    () {},
+                      onEditTap:    () => _abrirFormulario(playerData: j),
+                      playerName:   j['nombre'] as String,
+                      playerNumber: j['numero_dorsal']?.toString() ?? '—',
+                      teamName:     teamName,
+                      position:     _labelPosicion(j['posicion'] as String?),
+                      enabled:      j['fk_usuario'] != null,
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
