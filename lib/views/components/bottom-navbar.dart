@@ -1,57 +1,112 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:showcaseview/showcaseview.dart';
 import 'package:nortegol_app/views/components/nav-button.dart';
+import 'package:nortegol_app/views/utils/services/auth_service.dart';
 import 'package:nortegol_app/views/utils/shared_prefs.dart';
+import 'package:showcaseview/showcaseview.dart';
+
+// ── Modelo de ítem (definido en dashboard_view.dart, reutilizado aquí)
+// Si prefieres, puedes moverlo a un archivo propio en models/
+class BottomNavItem {
+  final IconData icon;
+  final String label;
+  const BottomNavItem({required this.icon, required this.label});
+}
 
 class BottomNavbar extends StatefulWidget {
   final BuildContext context;
   final int currentIndex;
   final Function(int) onTap;
-  const BottomNavbar({super.key, required this.currentIndex, required this.onTap, required this.context});
+  final List<BottomNavItem> items;
+  final UsuarioSesion sesion;
+
+  const BottomNavbar({
+    super.key,
+    required this.context,
+    required this.currentIndex,
+    required this.onTap,
+    required this.items,
+    required this.sesion,
+  });
 
   @override
   State<BottomNavbar> createState() => _BottomNavbarState();
 }
 
 class _BottomNavbarState extends State<BottomNavbar> {
-  bool isTourCompleted = true;
-  GlobalKey homeNavKey = GlobalKey();
-  GlobalKey clubNavKey = GlobalKey();
-  GlobalKey liveMatchKey = GlobalKey();
-  GlobalKey teamNavKey = GlobalKey();
-  GlobalKey playersNavKey = GlobalKey();
+  // Keys generados dinámicamente según cuántos ítems haya
+  late final List<GlobalKey> _showcaseKeys;
 
   @override
   void initState() {
     super.initState();
+    _showcaseKeys = List.generate(widget.items.length, (_) => GlobalKey());
     _checkTourCompletion(widget.context);
   }
 
   void _checkTourCompletion(BuildContext context) async {
+    // Clave de tour diferente por rol para que cada uno vea su propio tour
+    final tourKey = 'tourCompleted_${widget.sesion.rol.name}';
     try {
-      bool? isTourCompleted = SharedPrefs().prefs.getBool('tourCompleted');
-
-      if (isTourCompleted == null || !isTourCompleted) {
-        _startShowcase();
+      final completed = SharedPrefs().prefs.getBool(tourKey);
+      if (completed == null || !completed) {
+        _startShowcase(tourKey);
       }
     } catch (e) {
-      print('Error while checking tour completion: $e');
+      debugPrint('Error while checking tour completion: $e');
     }
   }
 
-  void _startShowcase() {
-    WidgetsBinding.instance?.addPostFrameCallback((_) {
-      ShowCaseWidget.of(widget.context).startShowCase(
-        [homeNavKey, clubNavKey, liveMatchKey, teamNavKey, playersNavKey],
-      );
+  void _startShowcase(String tourKey) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ShowCaseWidget.of(widget.context).startShowCase(_showcaseKeys);
     });
-    _updateTourCompletion();
+    _updateTourCompletion(tourKey);
   }
 
-  void _updateTourCompletion() async {
-    await SharedPrefs().prefs.setBool('tourCompleted', true);
+  void _updateTourCompletion(String tourKey) async {
+    await SharedPrefs().prefs.setBool(tourKey, true);
     await SharedPrefs().reload();
+  }
+
+  // Título y descripción del showcase según el índice y el rol
+  String _showcaseTitle(BuildContext context, int index) {
+    final loc = AppLocalizations.of(context)!;
+    if (widget.sesion.esStaff) {
+      return switch (index) {
+        0 => loc.tourHome,
+        1 => loc.tourChat,      // Clubes
+        2 => loc.tourChat,      // Partido
+        3 => loc.tourHistory,   // Equipos
+        4 => loc.tourHistory,   // Jugadores
+        _ => '',
+      };
+    }
+    // Jugador
+    return switch (index) {
+      0 => loc.tourHome,
+      1 => loc.tourHistory,
+      _ => '',
+    };
+  }
+
+  String _showcaseDesc(BuildContext context, int index) {
+    final loc = AppLocalizations.of(context)!;
+    if (widget.sesion.esStaff) {
+      return switch (index) {
+        0 => loc.tourHomeDescription,
+        1 => loc.tourChatDescription,
+        2 => loc.tourChatDescription,
+        3 => loc.tourHistoryDescription,
+        4 => loc.tourHistoryDescription,
+        _ => '',
+      };
+    }
+    return switch (index) {
+      0 => loc.tourHomeDescription,
+      1 => loc.tourHistoryDescription,
+      _ => '',
+    };
   }
 
   @override
@@ -65,15 +120,20 @@ class _BottomNavbarState extends State<BottomNavbar> {
         padding: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 0.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Showcase(
-              key: homeNavKey,
-              title: AppLocalizations.of(context)!.tourHome,
+          children: List.generate(widget.items.length, (index) {
+            final item = widget.items[index];
+            return Showcase(
+              key: _showcaseKeys[index],
+              title: _showcaseTitle(context, index),
+              description: _showcaseDesc(context, index),
               tooltipBorderRadius: BorderRadius.circular(24.0),
-              tooltipPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-              targetPadding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
+              tooltipPadding: const EdgeInsets.symmetric(
+                  vertical: 16.0, horizontal: 16.0),
+              targetPadding: const EdgeInsets.symmetric(
+                  vertical: 4.0, horizontal: 4.0),
               targetBorderRadius: BorderRadius.circular(32.0),
-              tooltipBackgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+              tooltipBackgroundColor:
+              Theme.of(context).colorScheme.surfaceContainer,
               titlePadding: const EdgeInsets.only(bottom: 8.0),
               scaleAnimationCurve: Curves.ease,
               titleTextStyle: TextStyle(
@@ -88,140 +148,15 @@ class _BottomNavbarState extends State<BottomNavbar> {
                 fontFamily: 'Inter',
                 color: Theme.of(context).colorScheme.tertiary,
               ),
-              description: AppLocalizations.of(context)!.tourHomeDescription,
               child: GestureDetector(
-                onTap: () => widget.onTap(0),
+                onTap: () => widget.onTap(index),
                 child: NavButton(
-                  icon: Icons.home_rounded,
-                  selected: widget.currentIndex == 0,
+                  icon: item.icon,
+                  selected: widget.currentIndex == index,
                 ),
               ),
-            ),
-            Showcase(
-              key: clubNavKey,
-              title: AppLocalizations.of(context)!.tourChat,
-              tooltipBorderRadius: BorderRadius.circular(24.0),
-              tooltipPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-              targetPadding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
-              targetBorderRadius: BorderRadius.circular(32.0),
-              tooltipBackgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              titlePadding: const EdgeInsets.only(bottom: 8.0),
-              scaleAnimationCurve: Curves.ease,
-              titleTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              descTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 14.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.tertiary,
-              ),
-              description: AppLocalizations.of(context)!.tourChatDescription,
-              child: GestureDetector(
-                onTap: () => widget.onTap(1),
-                child: NavButton(
-                  icon: Icons.shield_rounded,
-                  selected: widget.currentIndex == 1,
-                ),
-              ),
-            ),
-            Showcase(
-              key: liveMatchKey,
-              title: AppLocalizations.of(context)!.tourChat,
-              tooltipBorderRadius: BorderRadius.circular(24.0),
-              tooltipPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-              targetPadding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
-              targetBorderRadius: BorderRadius.circular(32.0),
-              tooltipBackgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              titlePadding: const EdgeInsets.only(bottom: 8.0),
-              scaleAnimationCurve: Curves.ease,
-              titleTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              descTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 14.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.tertiary,
-              ),
-              description: AppLocalizations.of(context)!.tourChatDescription,
-              child: GestureDetector(
-                onTap: () => widget.onTap(2),
-                child: NavButton(
-                  icon: Icons.sports_soccer_rounded,
-                  selected: widget.currentIndex == 2,
-                ),
-              ),
-            ),
-            Showcase(
-              key: teamNavKey,
-              title: AppLocalizations.of(context)!.tourHistory,
-              tooltipBorderRadius: BorderRadius.circular(24.0),
-              tooltipPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-              targetPadding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
-              targetBorderRadius: BorderRadius.circular(32.0),
-              tooltipBackgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              titlePadding: const EdgeInsets.only(bottom: 8.0),
-              scaleAnimationCurve: Curves.ease,
-              titleTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              descTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 14.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.tertiary,
-              ),
-              description: AppLocalizations.of(context)!.tourHistoryDescription,
-              child: GestureDetector(
-                onTap: () => widget.onTap(3),
-                child: NavButton(
-                  icon: Icons.groups_rounded,
-                  selected: widget.currentIndex == 3,
-                ),
-              ),
-            ),
-            Showcase(
-              key: playersNavKey,
-              title: AppLocalizations.of(context)!.tourHistory,
-              tooltipBorderRadius: BorderRadius.circular(24.0),
-              tooltipPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-              targetPadding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
-              targetBorderRadius: BorderRadius.circular(32.0),
-              tooltipBackgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              titlePadding: const EdgeInsets.only(bottom: 8.0),
-              scaleAnimationCurve: Curves.ease,
-              titleTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              descTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 14.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.tertiary,
-              ),
-              description: AppLocalizations.of(context)!.tourHistoryDescription,
-              child: GestureDetector(
-                onTap: () => widget.onTap(4),
-                child: NavButton(
-                  icon: Icons.person_rounded,
-                  selected: widget.currentIndex == 4,
-                ),
-              ),
-            ),
-          ],
+            );
+          }),
         ),
       ),
     );

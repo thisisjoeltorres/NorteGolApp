@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 
 class PlayerFormView extends StatefulWidget {
-  final Map<String, String>? clubData; // Si viene con datos, es Modo Edición
+  final Map<String, String>? clubData;
 
   const PlayerFormView({super.key, this.clubData});
 
@@ -20,7 +20,6 @@ class _PlayerFormViewState extends State<PlayerFormView> {
   @override
   void initState() {
     super.initState();
-    // Inicializamos controladores con datos existentes si estamos editando
     _nameController = TextEditingController(text: widget.clubData?['clubName'] ?? '');
     _cityController = TextEditingController(text: widget.clubData?['city'] ?? '');
   }
@@ -57,7 +56,6 @@ class _PlayerFormViewState extends State<PlayerFormView> {
                 ),
                 VerticalSpacing(24.0),
 
-                // Campo: Nombre del Club
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
@@ -69,7 +67,6 @@ class _PlayerFormViewState extends State<PlayerFormView> {
                 ),
                 VerticalSpacing(16.0),
 
-                // Campo: Ciudad
                 TextFormField(
                   controller: _cityController,
                   decoration: InputDecoration(
@@ -80,9 +77,8 @@ class _PlayerFormViewState extends State<PlayerFormView> {
                   validator: (value) => (value == null || value.isEmpty) ? 'La ciudad es obligatoria' : null,
                 ),
 
-                const Spacer(), // Empuja el botón al final de la pantalla
+                const Spacer(),
 
-                // Botón de Guardar
                 SizedBox(
                   width: double.infinity,
                   height: 50,

@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+
+class AboutView extends StatelessWidget {
+  const AboutView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text(
+          'Acerca de NorteGol',
+          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 40),
+
+              SvgPicture.asset(
+                'assets/images/brand/nortegol-logo.svg',
+                height: 56,
+              ),
+
+              const SizedBox(height: 16),
+
+              Text(
+                'Versión 1.0.0',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withOpacity(0.5),
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _InfoItem(
+                      label: 'Aplicación',
+                      value: 'NorteGol',
+                    ),
+                    const Divider(height: 24),
+                    _InfoItem(
+                      label: 'Descripción',
+                      value:
+                      'Sistema de gestión y analítica de fútbol amateur para clubes del Norte de Santander.',
+                    ),
+                    const Divider(height: 24),
+                    _InfoItem(
+                      label: 'Desarrollador',
+                      value: 'Joel Ropero',
+                    ),
+                    const Divider(height: 24),
+                    _InfoItem(
+                      label: 'Universidad',
+                      value: 'Universidad de Pamplona\nSede Villa del Rosario',
+                    ),
+                    const Divider(height: 24),
+                    _InfoItem(
+                      label: 'Versión',
+                      value: '1.0.0',
+                    ),
+                    const Divider(height: 24),
+                    _InfoItem(
+                      label: 'Tecnologías',
+                      value: 'Flutter · Supabase · PostgreSQL',
+                    ),
+                  ],
+                ),
+              ),
+
+              const Spacer(),
+
+              Text(
+                '© 2025 NorteGol. Todos los derechos reservados.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withOpacity(0.35),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoItem extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _InfoItem({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color:
+            Theme.of(context).colorScheme.onSurface.withOpacity(0.45),
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -6,8 +6,7 @@ class OptionItem extends StatefulWidget {
   final bool isClickable;
   final VoidCallback onTap;
 
-  const OptionItem({Key? key, required this.label, required this.description, required this.isClickable, required this.onTap})
-      : super(key: key);
+  const OptionItem({super.key, required this.label, required this.description, required this.isClickable, required this.onTap});
 
   @override
   State<OptionItem> createState() => _OptionItemState();

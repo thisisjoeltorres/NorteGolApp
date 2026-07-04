@@ -9,20 +9,20 @@ class PrimaryButton extends StatelessWidget {
   final bool primaryStyle;
 
   const PrimaryButton({
-    Key? key,
+    super.key,
     required this.buttonText,
     required this.onButtonPressed,
     required this.isButtonEnabled,
     this.isLoading = false,
     this.primaryStyle = true,
     this.hasPadding = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
 
-    Color _getButtonColor() {
+    Color getButtonColor() {
       if (isButtonEnabled) {
         if (primaryStyle) {
           return Theme.of(context).colorScheme.surface;
@@ -53,12 +53,12 @@ class PrimaryButton extends StatelessWidget {
           width: 18,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: _getButtonColor(),
+            color: getButtonColor(),
           ),
         )
             : Text(
           buttonText,
-          style: TextStyle(color: _getButtonColor()),
+          style: TextStyle(color: getButtonColor()),
           textScaler: const TextScaler.linear(1.0),
         ),
       ),

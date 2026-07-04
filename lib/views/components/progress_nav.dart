@@ -5,7 +5,7 @@ class ProgressNav extends StatelessWidget {
   final bool hasBackButton;
   final VoidCallback onBackPressed;
 
-  const ProgressNav({Key? key, required this.progressValue, required this.onBackPressed, this.hasBackButton = true}) : super(key: key);
+  const ProgressNav({super.key, required this.progressValue, required this.onBackPressed, this.hasBackButton = true});
 
   @override
   Widget build(BuildContext context) {

@@ -30,15 +30,10 @@ class _PlayersViewState extends State<PlayersView> {
         height: screenHeight,
         width: screenWidth,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
+          padding: const EdgeInsets.only(bottom: 32.0, left: 24.0, right: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SvgPicture.asset(
-                'assets/images/brand/nortegol-logo.svg',
-                height: 32,
-              ),
-              VerticalSpacing(24.0),
               Text(
                 AppLocalizations.of(context)!.players,
                 style: Theme.of(context).textTheme.displayMedium,
@@ -56,7 +51,12 @@ class _PlayersViewState extends State<PlayersView> {
                     borderRadius: BorderRadius.circular(16.0),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16.0),
-                      onTap: () => {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => PlayerFormView()),
+                        );
+                      },
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16.0),

@@ -4,7 +4,9 @@ import 'package:nortegol_app/views/components/primary_button.dart';
 import 'package:nortegol_app/views/dashboard_view.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/custom-page-router.dart';
+import 'package:nortegol_app/views/utils/services/auth_service.dart';
 import 'package:showcaseview/showcaseview.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -14,11 +16,13 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  final _formKey = GlobalKey<FormState>();
-  final _documentController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _formKey              = GlobalKey<FormState>();
+  final _documentController   = TextEditingController();
+  final _passwordController   = TextEditingController();
+  final _authService          = AuthService();
+
   bool _obscurePassword = true;
-  bool _isLoading = false;
+  bool _isLoading       = false;
 
   @override
   void initState() {
@@ -34,6 +38,7 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
+  // ── Validadores ────────────────────────────────────────────
   String? _validateDocument(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'El documento de identidad es requerido';
@@ -57,38 +62,75 @@ class _LoginViewState extends State<LoginView> {
     return null;
   }
 
+  // ── Login ──────────────────────────────────────────────────
   Future<void> _handleLogin() async {
-    Navigator.of(context).pushAndRemoveUntil(CustomPageRoute(ShowCaseWidget(
-      builder: (context) => const DashboardView(),
-    )), (Route<dynamic> route) => false);
-    // if (!_formKey.currentState!.validate()) return;
-    //
-    // setState(() => _isLoading = true);
-    //
-    // try {
-    //   // TODO: Conectar con Supabase
-    //   // final response = await supabase.auth.signInWithPassword(
-    //   //   email: ..., // Buscar usuario por documento
-    //   //   password: _passwordController.text,
-    //   // );
-    //   await Future.delayed(const Duration(seconds: 1)); // Placeholder
-    // } catch (e) {
-    //   if (mounted) {
-    //     ScaffoldMessenger.of(context).showSnackBar(
-    //       SnackBar(
-    //         content: Text('Error al iniciar sesión: ${e.toString()}'),
-    //         backgroundColor: Theme.of(context).colorScheme.error,
-    //       ),
-    //     );
-    //   }
-    // } finally {
-    //   if (mounted) setState(() => _isLoading = false);
-    // }
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+
+    try {
+      final sesion = await _authService.login(
+        documento: _documentController.text,
+        password:  _passwordController.text,
+      );
+
+      if (!mounted) return;
+      _navegarAlDashboard(sesion);
+
+    } on AuthException catch (e) {
+      _mostrarError(_mensajeDeError(e.message));
+    } catch (e) {
+      _mostrarError('Ocurrió un error inesperado. Intenta de nuevo.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
+  // ── Redirección por rol ────────────────────────────────────
+  void _navegarAlDashboard(UsuarioSesion sesion) {
+    // El DashboardView recibe el rol y muestra el contenido correcto.
+    // Si en el futuro entrenador y jugador tienen vistas completamente
+    // distintas, puedes bifurcar aquí con un if(sesion.esStaff).
+    Navigator.of(context).pushAndRemoveUntil(
+      CustomPageRoute(
+        ShowCaseWidget(
+          builder: (context) => DashboardView(sesion: sesion),
+        ),
+      ),
+          (Route<dynamic> route) => false,
+    );
+  }
+
+  // ── Errores ────────────────────────────────────────────────
+  String _mensajeDeError(String raw) {
+    if (raw.contains('No existe un usuario')) {
+      return 'No encontramos un usuario con ese documento.';
+    }
+    if (raw.contains('Invalid login credentials')) {
+      return 'Contraseña incorrecta. Intenta de nuevo.';
+    }
+    if (raw.contains('Email not confirmed')) {
+      return 'El correo aún no ha sido confirmado.';
+    }
+    return 'Error al iniciar sesión. Verifica tus datos.';
+  }
+
+  void _mostrarError(String mensaje) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(mensaje),
+        backgroundColor: Theme.of(context).colorScheme.error,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  // ── UI ─────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -100,8 +142,9 @@ class _LoginViewState extends State<LoginView> {
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment:  MainAxisAlignment.center,
                 children: [
+                  // Logo + descripción
                   SizedBox(
                     width: screenWidth * 0.72,
                     child: Column(
@@ -111,9 +154,9 @@ class _LoginViewState extends State<LoginView> {
                           height: 48,
                         ),
                         VerticalSpacing(16.0),
-                        Text(
+                        const Text(
                           'Inicia sesión para acceder a tus estadísticas y partidos recientes.',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14.0,
                             color: Color(0xFF606064),
                           ),
@@ -125,7 +168,7 @@ class _LoginViewState extends State<LoginView> {
 
                   VerticalSpacing(32.0),
 
-                  // Campo: Documento de identidad
+                  // Campo: Documento
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -138,14 +181,15 @@ class _LoginViewState extends State<LoginView> {
                       ),
                       VerticalSpacing(6.0),
                       TextFormField(
-                        controller: _documentController,
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.next,
-                        validator: _validateDocument,
-                        decoration: InputDecoration(
+                        controller:       _documentController,
+                        keyboardType:     TextInputType.number,
+                        textInputAction:  TextInputAction.next,
+                        validator:        _validateDocument,
+                        enabled:          !_isLoading,
+                        decoration: const InputDecoration(
                           hintText: 'Ej: 1234567890',
                           hintStyle: TextStyle(
-                            color: Color(0xFFAAAAAA),
+                            color:    Color(0xFFAAAAAA),
                             fontSize: 14.0,
                           ),
                         ),
@@ -168,15 +212,16 @@ class _LoginViewState extends State<LoginView> {
                       ),
                       VerticalSpacing(6.0),
                       TextFormField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
+                        controller:      _passwordController,
+                        obscureText:     _obscurePassword,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _handleLogin(),
-                        validator: _validatePassword,
+                        validator:       _validatePassword,
+                        enabled:         !_isLoading,
                         decoration: InputDecoration(
                           hintText: '••••••••',
-                          hintStyle: TextStyle(
-                            color: Color(0xFFAAAAAA),
+                          hintStyle: const TextStyle(
+                            color:    Color(0xFFAAAAAA),
                             fontSize: 14.0,
                           ),
                           suffixIcon: IconButton(
@@ -196,11 +241,11 @@ class _LoginViewState extends State<LoginView> {
 
                   VerticalSpacing(32.0),
 
-                  // Botón de inicio de sesión
+                  // Botón
                   PrimaryButton(
-                    hasPadding: false,
-                    buttonText: 'Iniciar sesión',
-                    isLoading: _isLoading,
+                    hasPadding:      false,
+                    buttonText:      'Iniciar sesión',
+                    isLoading:       _isLoading,
                     onButtonPressed: _handleLogin,
                     isButtonEnabled: !_isLoading &&
                         _documentController.text.isNotEmpty &&

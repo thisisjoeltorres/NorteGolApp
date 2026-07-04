@@ -3,7 +3,6 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:rx_shared_preferences/rx_shared_preferences.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nortegol_app/views/utils/shared_prefs.dart';
 
 class CheckboxItem extends StatefulWidget {
@@ -12,11 +11,11 @@ class CheckboxItem extends StatefulWidget {
   final String preferenceKey;
 
   const CheckboxItem({
-    Key? key,
+    super.key,
     required this.label,
     required this.description,
     required this.preferenceKey,
-  }) : super(key: key);
+  });
 
   @override
   State<CheckboxItem> createState() => _CheckboxItemState();
@@ -35,7 +34,7 @@ class _CheckboxItemState extends State<CheckboxItem> {
     // Subscribe to the stream and store the subscription
     _subscription = rxPrefs
         .getBoolStream(widget.preferenceKey)
-    !.where((value) => value != null)
+    .where((value) => value != null)
         .cast<bool>()
         .listen((value) {
       setState(() {
@@ -71,7 +70,7 @@ class _CheckboxItemState extends State<CheckboxItem> {
     double screenWidth = MediaQuery.of(context).size.width;
 
     return StreamBuilder<bool>(
-        stream: rxPrefs.getBoolStream(widget.preferenceKey)?.where((value) => value != null).cast<bool>() ?? Stream<bool>.empty(),
+        stream: rxPrefs.getBoolStream(widget.preferenceKey).where((value) => value != null).cast<bool>() ?? Stream<bool>.empty(),
         initialData: isChecked,
         builder: (context, snapshot) {
           isChecked = snapshot.data ?? false;

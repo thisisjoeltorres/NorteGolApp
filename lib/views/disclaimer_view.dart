@@ -6,7 +6,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class DisclaimerView extends StatefulWidget {
   final bool isPersonalAnalysis;
 
-  const DisclaimerView({Key? key, required this.isPersonalAnalysis}) : super(key: key);
+  const DisclaimerView({super.key, required this.isPersonalAnalysis});
 
   @override
   State<DisclaimerView> createState() => _DisclaimerViewState();

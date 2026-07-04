@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/components/team_item.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 // Definición estructural simple para pruebas de los jugadores de ambos equipos
 class MockPlayerModel {
@@ -232,7 +230,7 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                                 _recentEvents.insert(0, {
                                   'minute': "24'", // TODO: Vincular con el tiempo real del cronómetro
                                   'type': eventType,
-                                  'player': player.fullName.split(' ').first + ' ' + (player.fullName.split(' ').length > 1 ? player.fullName.split(' ')[1] : ''),
+                                  'player': '${player.fullName.split(' ').first} ${player.fullName.split(' ').length > 1 ? player.fullName.split(' ')[1] : ''}',
                                 });
                               });
 
@@ -269,18 +267,10 @@ class _LiveMatchViewState extends State<LiveMatchView> {
           height: screenHeight,
           width: screenWidth,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
+            padding: const EdgeInsets.only(bottom: 32.0, left: 24.0, right: 24.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SvgPicture.asset(
-                  'assets/images/brand/nortegol-logo.svg',
-                  height: 32,
-                ),
-
-                VerticalSpacing(24.0),
-
-                // Sección de Equipos y Tiempo Actual
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,

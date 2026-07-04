@@ -3,7 +3,6 @@ import 'package:nortegol_app/views/club_form_view.dart';
 import 'package:nortegol_app/views/components/club_card.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class ClubsView extends StatefulWidget {
 
@@ -30,15 +29,10 @@ class _ClubsViewState extends State<ClubsView> {
         height: screenHeight,
         width: screenWidth,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 24.0),
+          padding: const EdgeInsets.only(bottom: 32.0, left: 24.0, right: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SvgPicture.asset(
-                'assets/images/brand/nortegol-logo.svg',
-                height: 32,
-              ),
-              VerticalSpacing(24.0),
               Text(
                 AppLocalizations.of(context)!.clubs,
                 style: Theme.of(context).textTheme.displayMedium,
