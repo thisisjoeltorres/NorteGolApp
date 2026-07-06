@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:nortegol_app/views/components/primary_button.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
+import 'package:nortegol_app/views/utils/services/club_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ClubFormView extends StatefulWidget {
-  final Map<String, String>? clubData; // Si viene con datos, es Modo Edición
-
+  final Map<String, dynamic>? clubData;
   const ClubFormView({super.key, this.clubData});
 
   @override
@@ -11,118 +13,140 @@ class ClubFormView extends StatefulWidget {
 }
 
 class _ClubFormViewState extends State<ClubFormView> {
-  final _formKey = GlobalKey<FormState>();
-  late TextEditingController _nameController;
-  late TextEditingController _cityController;
+  final _formKey   = GlobalKey<FormState>();
+  final _service   = ClubService();
+  bool  _isLoading = false;
+
+  late final TextEditingController _nombreCtrl;
 
   bool get isEditing => widget.clubData != null;
 
   @override
   void initState() {
     super.initState();
-    // Inicializamos controladores con datos existentes si estamos editando
-    _nameController = TextEditingController(text: widget.clubData?['clubName'] ?? '');
-    _cityController = TextEditingController(text: widget.clubData?['city'] ?? '');
+    _nombreCtrl = TextEditingController(
+      text: widget.clubData?['nombre_club'] ?? '',
+    );
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _cityController.dispose();
+    _nombreCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleGuardar() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+
+    try {
+      if (isEditing) {
+        await _service.actualizarClub(
+          idClub:     widget.clubData!['pk_id_club'] as int,
+          nombreClub: _nombreCtrl.text,
+        );
+      } else {
+        await _service.crearClub(nombreClub: _nombreCtrl.text);
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(isEditing ? 'Club actualizado.' : 'Club creado correctamente.'),
+        backgroundColor: Colors.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+      ));
+      Navigator.of(context).pop(true);
+
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Error: ${e.toString()}'),
+        backgroundColor: Theme.of(context).colorScheme.error,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+      ));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        title: Text(isEditing ? 'Editar Club' : 'Nuevo Club', style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500),),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          isEditing ? 'Editar club' : 'Nuevo club',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isEditing ? 'Modifica los datos del club' : 'Registra un nuevo club en la plataforma',
-                  style: TextStyle(fontSize: 16.0, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
-                ),
-                VerticalSpacing(24.0),
-
-                // Campo: Nombre del Club
-                Text(
-                  'Nombre del Club',
+                  isEditing
+                      ? 'Modifica los datos del club.'
+                      : 'Registra un nuevo club en la plataforma.',
                   style: TextStyle(
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w500,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 15,
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                   ),
                 ),
-                VerticalSpacing(8.0),
+                VerticalSpacing(24),
+                const Text(
+                  'Nombre del club *',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                ),
+                VerticalSpacing(6),
                 TextFormField(
-                  controller: _nameController,
-                  decoration: InputDecoration(
+                  controller:      _nombreCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _handleGuardar(),
+                  decoration: const InputDecoration(
                     hintText: 'Ej. Atlético Norte F.C.',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.0)),
+                    hintStyle: TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
                   ),
-                  validator: (value) => (value == null || value.isEmpty) ? 'El nombre es obligatorio' : null,
-                ),
-                VerticalSpacing(16.0),
-
-                // Campo: Ciudad
-                Text(
-                  'Ciudad Sede',
-                  style: TextStyle(
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w500,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-                VerticalSpacing(8.0),
-                TextFormField(
-                  controller: _cityController,
-                  decoration: InputDecoration(
-                    hintText: 'Ej. San José de Cúcuta',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.0)),
-                  ),
-                  validator: (value) => (value == null || value.isEmpty) ? 'La ciudad es obligatoria' : null,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) {
+                      return 'El nombre del club es obligatorio';
+                    }
+                    if (v.trim().length < 3) {
+                      return 'El nombre debe tener al menos 3 caracteres';
+                    }
+                    return null;
+                  },
                 ),
 
-                const Spacer(), // Empuja el botón al final de la pantalla
+                const Spacer(),
 
-                // Botón de Guardar
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        // TODO: Conectar aquí la persistencia de datos (BD / API)
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(isEditing ? '¡Club actualizado con éxito!' : '¡Club creado con éxito!')),
-                        );
-                        Navigator.pop(context);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                    ),
-                    child: Text(
-                      isEditing ? 'Guardar Cambios' : 'Crear Club',
-                      style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                )
+                // Botón de guardar
+                PrimaryButton(
+                  buttonText: isEditing
+                      ? AppLocalizations.of(context)!.saveChanges
+                      : AppLocalizations.of(context)!.createClub,
+                  onButtonPressed: _handleGuardar,
+                  isButtonEnabled: !_isLoading,
+                  hasPadding: false,
+                  isLoading: _isLoading,
+                ),
+
               ],
             ),
           ),

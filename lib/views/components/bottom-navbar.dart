@@ -5,7 +5,7 @@ import 'package:nortegol_app/views/utils/services/auth_service.dart';
 import 'package:nortegol_app/views/utils/shared_prefs.dart';
 import 'package:showcaseview/showcaseview.dart';
 
-// ── Modelo de ítem (definido en dashboard_view.dart, reutilizado aquí)
+// Modelo de ítem (definido en dashboard_view.dart, reutilizado aquí)
 // Si prefieres, puedes moverlo a un archivo propio en models/
 class BottomNavItem {
   final IconData icon;

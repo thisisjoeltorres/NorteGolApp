@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// ── Modelo de sesión local ────────────────────────────────────
+// Modelo de sesión local
 class UsuarioSesion {
   final String id;
   final String email;
@@ -52,7 +52,7 @@ enum RolUsuario {
   }
 }
 
-// ── Claves de SharedPreferences ───────────────────────────────
+// Claves de SharedPreferences
 abstract class _PrefsKeys {
   static const String id              = 'ng_user_id';
   static const String email           = 'ng_user_email';
@@ -61,7 +61,7 @@ abstract class _PrefsKeys {
   static const String rol             = 'ng_user_rol';
 }
 
-// ── Servicio principal ────────────────────────────────────────
+// Servicio principal
 class AuthService {
   static final AuthService _instance = AuthService._internal();
   factory AuthService() => _instance;
@@ -132,7 +132,6 @@ class AuthService {
     return sesion;
   }
 
-  // ── Logout ─────────────────────────────────────────────────
   Future<void> logout() async {
     await _supabase.auth.signOut();
     await _borrarSesion();

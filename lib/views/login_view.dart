@@ -38,7 +38,7 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
-  // ── Validadores ────────────────────────────────────────────
+  // Validadores
   String? _validateDocument(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'El documento de identidad es requerido';
@@ -62,7 +62,7 @@ class _LoginViewState extends State<LoginView> {
     return null;
   }
 
-  // ── Login ──────────────────────────────────────────────────
+  // Con esta funcion administramos el login.
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
@@ -85,7 +85,7 @@ class _LoginViewState extends State<LoginView> {
     }
   }
 
-  // ── Redirección por rol ────────────────────────────────────
+  // Redirección por rol
   void _navegarAlDashboard(UsuarioSesion sesion) {
     // El DashboardView recibe el rol y muestra el contenido correcto.
     // Si en el futuro entrenador y jugador tienen vistas completamente
@@ -100,7 +100,7 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  // ── Errores ────────────────────────────────────────────────
+  // Errores
   String _mensajeDeError(String raw) {
     if (raw.contains('No existe un usuario')) {
       return 'No encontramos un usuario con ese documento.';
@@ -127,7 +127,6 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  // ── UI ─────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;

@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/components/card_section.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ClubCard extends StatelessWidget {
   final VoidCallback onCardTap;
   final VoidCallback onEditTap;
+  final VoidCallback onDeleteTap;
   final String clubName;
-  final String city;
   final String teams;
   final String players;
 
-  const ClubCard({super.key, required this.onCardTap, required this.clubName, required this.city, required this.teams, required this.players, required this.onEditTap});
+  const ClubCard({
+    super.key,
+    required this.onCardTap,
+    required this.onEditTap,
+    required this.onDeleteTap,
+    required this.clubName,
+    required this.teams,
+    required this.players,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,47 +29,34 @@ class ClubCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.0),
-          border: Border.all(
-            width: 1.0,
-            color: Color(0xFFE2E2E2)
-          )
+          border: Border.all(width: 1.0, color: const Color(0xFFE2E2E2)),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 20.0, horizontal: 20.0),
+          padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 20.0),
           child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        clubName,
-                        style: TextStyle(
-                          fontSize: 16.0,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                  // Nombre del club
+                  Expanded(
+                    child: Text(
+                      clubName,
+                      style: TextStyle(
+                        fontSize: 16.0,
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w500,
                       ),
-                      VerticalSpacing(4.0),
-                      Text(
-                        city,
-                        style: TextStyle(
-                          fontSize: 14.0,
-                          color: Color(0xFF5F677F),
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      )
-                    ],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+
+                  // Menú contextual
                   PopupMenuButton<String>(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.0)),
                     icon: DecoratedBox(
                       decoration: BoxDecoration(
                         color: const Color(0x1606090F),
@@ -76,18 +71,34 @@ class ClubCard extends StatelessWidget {
                       ),
                     ),
                     onSelected: (value) {
-                      if (value == 'edit') {
-                        onEditTap(); // Ejecuta la acción de edición
-                      }
+                      if (value == 'edit')   onEditTap();
+                      if (value == 'delete') onDeleteTap();
                     },
-                    itemBuilder: (BuildContext context) => [
+                    itemBuilder: (context) => [
                       PopupMenuItem<String>(
                         value: 'edit',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined, size: 20, color: Colors.black87),
+                            const Icon(Icons.edit_outlined,
+                                size: 20, color: Colors.black87),
                             HorizontalSpacing(8.0),
-                            Text('Editar Club'),
+                            const Text('Editar club'),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem<String>(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_outline_rounded,
+                                size: 20,
+                                color: Theme.of(context).colorScheme.error),
+                            HorizontalSpacing(8.0),
+                            Text(
+                              'Eliminar club',
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error),
+                            ),
                           ],
                         ),
                       ),
@@ -95,19 +106,27 @@ class ClubCard extends StatelessWidget {
                   ),
                 ],
               ),
+
               VerticalSpacing(12.0),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: CardSection(sectionName: AppLocalizations.of(context)!.teams, sectionValue: teams)
+                    child: CardSection(
+                      sectionName:  AppLocalizations.of(context)!.teams,
+                      sectionValue: teams,
+                    ),
                   ),
                   HorizontalSpacing(8.0),
                   Expanded(
-                      child: CardSection(sectionName: AppLocalizations.of(context)!.players, sectionValue: players)
-                  )
+                    child: CardSection(
+                      sectionName:  AppLocalizations.of(context)!.players,
+                      sectionValue: players,
+                    ),
+                  ),
                 ],
-              )
+              ),
             ],
           ),
         ),
@@ -115,5 +134,3 @@ class ClubCard extends StatelessWidget {
     );
   }
 }
-
-

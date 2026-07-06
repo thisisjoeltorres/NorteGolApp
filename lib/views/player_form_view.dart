@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:nortegol_app/views/components/primary_button.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/services/player_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class PlayerFormView extends StatefulWidget {
   /// Si viene con datos es modo edición, si no es modo creación.
@@ -353,33 +355,15 @@ class _PlayerFormViewState extends State<PlayerFormView> {
 
               VerticalSpacing(32),
 
-              // Botón guardar
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _handleGuardar,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Theme.of(context).colorScheme.surface,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    elevation: 0,
-                  ),
-                  child: _isLoading
-                      ? SizedBox(
-                    width: 20, height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  )
-                      : Text(
-                    isEditing ? 'Guardar cambios' : 'Crear jugador',
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
+              // Botón de guardar
+              PrimaryButton(
+                buttonText: isEditing
+                    ? AppLocalizations.of(context)!.saveChanges
+                    : AppLocalizations.of(context)!.createPlayer,
+                onButtonPressed: _handleGuardar,
+                isButtonEnabled: !_isLoading,
+                hasPadding: false,
+                isLoading: _isLoading,
               ),
               VerticalSpacing(24),
             ],

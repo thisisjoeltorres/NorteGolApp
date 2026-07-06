@@ -99,5 +99,9 @@
   "birthdate": "Fecha de nacimiento",
   "fieldInfo": "Datos de campo",
   "position": "Posición",
-  "physicalInfo": "Datos fisicos"
+  "physicalInfo": "Datos fisicos",
+  "saveChanges": "Guardar cambios",
+  "createTeam": "Crear equipo",
+  "createPlayer": "Crear jugador",
+  "createClub": "Crear club"
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:nortegol_app/views/components/action_button.dart';
 import 'package:nortegol_app/views/components/player_card.dart';
 import 'package:nortegol_app/views/player_form_view.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
@@ -67,30 +68,9 @@ class _PlayersViewState extends State<PlayersView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Material(
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => _abrirFormulario(),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: Colors.black,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 16),
-                      child: Text(
-                        AppLocalizations.of(context)!.addAPlayer,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Theme.of(context).colorScheme.surface,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              ActionButton(
+                  buttonText: AppLocalizations.of(context)!.addAPlayer,
+                  onButtonPressed: () => _abrirFormulario(),
               ),
             ],
           ),
