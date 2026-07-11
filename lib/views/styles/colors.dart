@@ -5,7 +5,7 @@ class AppColors {
 
   static Color bgLight = const Color(0xFFFAF9F6);
   static Color fgLight = const Color(0xFF06090F);
-  static Color primaryLight = const Color(0xFF102F9F);
+  static Color primaryLight = const Color(0xFF1A9A00);
   static Color disabledPrimaryLight = const Color(0xFF979999);
   static Color activePrimaryLight = const Color(0xFFECEEF6);
   static Color secondaryLight = const Color(0xFF4B71F8);

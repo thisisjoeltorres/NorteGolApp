@@ -80,13 +80,17 @@ class _ProfileViewState extends State<ProfileView> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
           'Mi perfil',
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
+          style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16
+          ),
         ),
       ),
       body: SafeArea(
@@ -104,7 +108,7 @@ class _ProfileViewState extends State<ProfileView> {
                     CircleAvatar(
                       radius: 40,
                       backgroundColor:
-                      Theme.of(context).colorScheme.primaryContainer,
+                      Theme.of(context).colorScheme.primary.withOpacity(0.1),
                       child: Icon(
                         Icons.person_rounded,
                         size: 44,
@@ -128,8 +132,8 @@ class _ProfileViewState extends State<ProfileView> {
                       decoration: BoxDecoration(
                         color: Theme.of(context)
                             .colorScheme
-                            .primaryContainer
-                            .withOpacity(0.6),
+                            .primary
+                            .withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -223,7 +227,7 @@ class _InfoRow extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 18,
-            color: Theme.of(context).colorScheme.primary),
+            color: Theme.of(context).colorScheme.onSurface),
         const SizedBox(width: 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

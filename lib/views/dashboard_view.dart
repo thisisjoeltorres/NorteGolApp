@@ -97,6 +97,7 @@ class _DashboardViewState extends State<DashboardView> {
         elevation: 0,
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
+        toolbarHeight: 80.0,
         titleSpacing: 24.0,
         title: SvgPicture.asset(
           'assets/images/brand/nortegol-logo.svg',
@@ -108,12 +109,12 @@ class _DashboardViewState extends State<DashboardView> {
             child: GestureDetector(
               onTap: _abrirPerfil,
               child: CircleAvatar(
-                radius: 18,
+                radius: 24,
                 backgroundColor:
-                Theme.of(context).colorScheme.primaryContainer,
+                Theme.of(context).colorScheme.primary.withOpacity(0.1),
                 child: Icon(
                   Icons.person_rounded,
-                  size: 20,
+                  size: 24,
                   color: Theme.of(context).colorScheme.primary,
                 ),
               ),
