@@ -69,7 +69,7 @@
   "addATeam": "Agregar un equipo",
   "addAPlayer": "Agregar un jugador",
   "clubs": "Clubs",
-  "clubsDescription": "Create, edit and manage your clubs from this view.",
+  "clubsDescription": "Crea, edita y administra tus clubes desde este apartado.",
   "teams": "Equipos",
   "teamsDescription": "Crea o edita equipos, y asocialos a tus clubes existentes.",
   "players": "Jugadores",
@@ -104,5 +104,8 @@
   "createTeam": "Crear equipo",
   "createPlayer": "Crear jugador",
   "createClub": "Crear club",
-  "newMatch": "Nuevo partido"
+  "newMatch": "Nuevo partido",
+  "external": "Externo",
+  "registered": "Registrado",
+  "externalWarning": "Los eventos del equipo externo solo registrarán el marcador sin asignar jugadores específicos."
 }

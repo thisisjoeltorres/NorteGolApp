@@ -104,5 +104,8 @@
   "createTeam": "Crear equipo",
   "createPlayer": "Crear jugador",
   "createClub": "Crear club",
-  "newMatch": "Nuevo partido"
+  "newMatch": "Nuevo partido",
+  "external": "Externo",
+  "registered": "Registrado",
+  "externalWarning": "Los eventos del equipo externo solo registrarán el marcador sin asignar jugadores específicos."
 }

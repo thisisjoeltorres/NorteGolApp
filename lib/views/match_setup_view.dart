@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:nortegol_app/views/components/primary_button.dart';
 import 'package:nortegol_app/views/livematch_view.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/custom-page-router.dart';
 import 'package:nortegol_app/views/utils/services/match_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MatchSetupView extends StatefulWidget {
   const MatchSetupView({super.key});
@@ -177,15 +179,19 @@ class _MatchSetupViewState extends State<MatchSetupView> {
                   Row(
                     children: [
                       Text(
-                        _rivalExterno ? 'Externo' : 'Registrado',
+                        _rivalExterno ? AppLocalizations.of(context)!.external : AppLocalizations.of(context)!.registered,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(width: 6),
                       Switch.adaptive(
+                        activeColor: Theme.of(context).colorScheme.surface,
+                        activeTrackColor: Theme.of(context).colorScheme.onSurface,
+                        inactiveThumbColor: Theme.of(context).colorScheme.surface,
+                        inactiveTrackColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                         value: _rivalExterno,
                         onChanged: (v) => setState(() {
                           _rivalExterno = v;
@@ -232,27 +238,29 @@ class _MatchSetupViewState extends State<MatchSetupView> {
                 ),
 
               if (_rivalExterno) ...[
-                VerticalSpacing(8),
+                VerticalSpacing(16.0),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Theme.of(context)
                         .colorScheme
-                        .primaryContainer
-                        .withOpacity(0.4),
+                        .onSurface
+                        .withOpacity(0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.info_outline_rounded,
                           size: 16,
-                          color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(width: 8),
-                      const Expanded(
+                          color: Theme.of(context).colorScheme.onSurface),
+                      HorizontalSpacing(8.0),
+                      Expanded(
                         child: Text(
-                          'Los eventos del equipo externo solo registrarán el marcador, '
-                              'sin asignar jugadores específicos.',
-                          style: TextStyle(fontSize: 12),
+                          AppLocalizations.of(context)!.externalWarning,
+                          style: TextStyle(
+                              fontSize: 12.0,
+                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8)
+                          ),
                         ),
                       ),
                     ],
@@ -308,30 +316,14 @@ class _MatchSetupViewState extends State<MatchSetupView> {
               ],
 
               // Botón iniciar
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: _isLoading ? null : _handleIniciar,
-                  icon: _isLoading
-                      ? const SizedBox(
-                      width: 18, height: 18,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2.5, color: Colors.white))
-                      : const Icon(Icons.play_arrow_rounded),
-                  label: Text(
-                    _isLoading ? 'Iniciando...' : 'Iniciar partido',
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    elevation: 0,
-                  ),
-                ),
+              PrimaryButton(
+                buttonText: _isLoading ? 'Iniciando...' : 'Iniciar partido',
+                onButtonPressed: () {
+                  if (!_isLoading) _handleIniciar();
+                },
+                isButtonEnabled: !_isLoading,
+                hasPadding: false,
+                isLoading: _isLoading,
               ),
             ],
           ),

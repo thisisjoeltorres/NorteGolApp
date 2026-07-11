@@ -1,8 +1,3 @@
-// lib/views/team_detail_view.dart
-//
-// Vista de detalle de un equipo.
-// Muestra los jugadores asignados y permite agregar o quitar miembros.
-
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/services/team_service.dart';
