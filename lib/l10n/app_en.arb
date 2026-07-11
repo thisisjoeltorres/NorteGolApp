@@ -103,5 +103,6 @@
   "saveChanges": "Guardar cambios",
   "createTeam": "Crear equipo",
   "createPlayer": "Crear jugador",
-  "createClub": "Crear club"
+  "createClub": "Crear club",
+  "newMatch": "Nuevo partido"
 }

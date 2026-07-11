@@ -3,6 +3,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/components/action_button.dart';
 import 'package:nortegol_app/views/components/team_card.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
+import 'package:nortegol_app/views/team_detail_view.dart';
 import 'package:nortegol_app/views/team_form_view.dart';
 import 'package:nortegol_app/views/utils/services/team_service.dart';
 
@@ -89,6 +90,8 @@ class _TeamsViewState extends State<TeamsView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
+          // Encabezado
           Text(
             AppLocalizations.of(context)!.teams,
             style: Theme.of(context).textTheme.displayMedium,
@@ -100,7 +103,7 @@ class _TeamsViewState extends State<TeamsView> {
           ),
           VerticalSpacing(16),
 
-          // Botón de agregar
+          // Botón agregar
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -113,7 +116,7 @@ class _TeamsViewState extends State<TeamsView> {
 
           VerticalSpacing(16),
 
-          // Lista que muestra los equipos actualmente existentes en la BD.
+          // Lista
           Expanded(
             child: FutureBuilder<List<Map<String, dynamic>>>(
               future: _futureEquipos,
@@ -183,7 +186,12 @@ class _TeamsViewState extends State<TeamsView> {
                       teamName:    e['nombre_equipo'] as String,
                       clubName:    club?['nombre_club'] as String? ?? 'Sin club',
                       players:     e['_miembros_count'] as int,
-                      onCardTap:   () {},
+                      onCardTap: () async {
+                        final huboCambios = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(builder: (_) => TeamDetailView(equipo: e)),
+                        );
+                        if (huboCambios == true) _cargarEquipos();
+                      },
                       onEditTap:   () => _abrirFormulario(teamData: e),
                       onDeleteTap: () => _confirmarEliminar(
                         e['pk_id_equipo'] as int,

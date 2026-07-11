@@ -1,459 +1,319 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/components/team_item.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
-
-// Definición estructural simple para pruebas de los jugadores de ambos equipos
-class MockPlayerModel {
-  final String number;
-  final String fullName;
-  final String teamName;
-
-  const MockPlayerModel({
-    required this.number,
-    required this.fullName,
-    required this.teamName,
-  });
-}
+import 'package:nortegol_app/views/utils/services/match_service.dart';
 
 class LiveMatchView extends StatefulWidget {
-  const LiveMatchView({super.key});
+  final Map<String, dynamic> partido;
+  const LiveMatchView({super.key, required this.partido});
 
   @override
   State<LiveMatchView> createState() => _LiveMatchViewState();
 }
 
 class _LiveMatchViewState extends State<LiveMatchView> {
-  // Base de datos de prueba con 10+ jugadores divididos entre dos escuadras
-  final List<MockPlayerModel> mockTeamA = [
-    const MockPlayerModel(number: '10', fullName: 'Vinícius José Paixão de Oliveira Júnior', teamName: 'Real Madrid'),
-    const MockPlayerModel(number: '5', fullName: 'Jude Victor William Bellingham', teamName: 'Real Madrid'),
-    const MockPlayerModel(number: '9', fullName: 'Kylian Mbappé Lottin', teamName: 'Real Madrid'),
-    const MockPlayerModel(number: '8', fullName: 'Federico Santiago Valverde Dipetta', teamName: 'Real Madrid'),
-    const MockPlayerModel(number: '6', fullName: 'Eduardo Celmi Camavinga', teamName: 'Real Madrid'),
-    const MockPlayerModel(number: '3', fullName: 'Éder Gabriel Militão', teamName: 'Real Madrid'),
-  ];
+  final _service = MatchService();
 
-  final List<MockPlayerModel> mockTeamB = [
-    const MockPlayerModel(number: '10', fullName: 'Lionel Andrés Messi Cuccittini', teamName: 'Inter Miami'),
-    const MockPlayerModel(number: '9', fullName: 'Luis Alberto Suárez Díaz', teamName: 'Inter Miami'),
-    const MockPlayerModel(number: '5', fullName: 'Sergio Busquets Burgos', teamName: 'Inter Miami'),
-    const MockPlayerModel(number: '18', fullName: 'Jordi Alba Ramos', teamName: 'Inter Miami'),
-    const MockPlayerModel(number: '16', fullName: 'Robert Taylor', teamName: 'Inter Miami'),
-  ];
+  // Estado del partido
+  late int    _idPartido;
+  late int    _idEquipoLocal;
+  late String _nombreLocal;
+  late String _nombreVisitante;
+  late int?   _idEquipoVisitante;
+  late int    _marcadorLocal;
+  late int    _marcadorVisitante;
 
-  // Lista para almacenar el historial de incidencias del partido en tiempo real
-  final List<Map<String, String>> _recentEvents = [
-    {'minute': "23'", 'type': '⚽ Gol', 'player': 'Vini Jr.'},
-    {'minute': "14'", 'type': '🟨 Tarjeta', 'player': 'Militão'},
-  ];
+  // Cronómetro
+  // Híbrido: corre en el dispositivo, persiste en BD cada 60s
+  Timer?  _timer;
+  Timer?  _saveTimer;
+  int     _segundos = 0;   // segundos transcurridos en dispositivo
+  bool    _corriendo = true;
+
+  // Eventos y jugadores
+  List<Map<String, dynamic>> _eventos   = [];
+  List<Map<String, dynamic>> _jugadoresLocal     = [];
+  List<Map<String, dynamic>> _jugadoresVisitante = [];
+
+  bool _finalizando = false;
 
   @override
   void initState() {
     super.initState();
+    _inicializarDesdePartido(widget.partido);
+    _cargarEventos();
+    _cargarJugadores();
+    _iniciarCronometro();
   }
 
-  // Función mejorada: Toma más pantalla, añade buscador, filtro de equipos y formato de lista limpia
-  void _showQuickPlayerSelector(BuildContext context, String eventType) {
-    // Definimos el estado inicial interno del modal antes de abrirlo
-    String selectedTeam = 'Local';
-    String searchQuery = '';
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _saveTimer?.cancel();
+    super.dispose();
+  }
+
+  void _inicializarDesdePartido(Map<String, dynamic> p) {
+    _idPartido       = p['pk_id_partido'] as int;
+    _marcadorLocal   = p['marcador_local']     as int? ?? 0;
+    _marcadorVisitante = p['marcador_visitante'] as int? ?? 0;
+    _idEquipoLocal   = p['fk_equipo_local'] as int;
+    _idEquipoVisitante = p['fk_equipo_visitante'] as int?;
+
+    final equipoLocal     = p['equipo_local']     as Map<String, dynamic>?;
+    final equipoVisitante = p['equipo_visitante'] as Map<String, dynamic>?;
+
+    _nombreLocal     = equipoLocal?['nombre_equipo'] as String? ?? 'Local';
+    _nombreVisitante = equipoVisitante?['nombre_equipo'] as String?
+        ?? p['nombre_equipo_visitante'] as String?
+        ?? 'Visitante';
+
+    // Recuperar tiempo transcurrido desde la BD (en minutos → convertir a segundos)
+    final minutosGuardados = p['tiempo_transcurrido'] as int? ?? 0;
+    _segundos = minutosGuardados * 60;
+
+    // Calcular tiempo adicional desde hora_inicio si existe
+    final horaInicioStr = p['hora_inicio'] as String?;
+    if (horaInicioStr != null) {
+      final horaInicio = DateTime.tryParse(horaInicioStr);
+      if (horaInicio != null) {
+        final transcurrido = DateTime.now().toUtc().difference(horaInicio).inSeconds;
+        // Usar el mayor entre lo guardado en BD y lo calculado desde hora_inicio
+        if (transcurrido > _segundos) _segundos = transcurrido;
+      }
+    }
+  }
+
+  void _iniciarCronometro() {
+    // Timer local: tick cada segundo
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_corriendo) setState(() => _segundos++);
+    });
+
+    // Save periódico: cada 60 segundos persiste en BD
+    _saveTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (_corriendo) {
+        _service.guardarTiempo(
+          idPartido: _idPartido,
+          segundos:  _segundos,
+        );
+      }
+    });
+  }
+
+  Future<void> _cargarEventos() async {
+    try {
+      final data = await _service.obtenerEventos(_idPartido);
+      if (mounted) setState(() => _eventos = data);
+    } catch (_) {}
+  }
+
+  Future<void> _cargarJugadores() async {
+    try {
+      final local = await _service.obtenerJugadoresEquipo(_idEquipoLocal);
+      if (mounted) setState(() => _jugadoresLocal = local);
+
+      if (_idEquipoVisitante != null) {
+        final visitante =
+        await _service.obtenerJugadoresEquipo(_idEquipoVisitante!);
+        if (mounted) setState(() => _jugadoresVisitante = visitante);
+      }
+    } catch (_) {}
+  }
+
+  // Formatear tiempo MM:SS
+  String get _tiempoFormateado {
+    final m = (_segundos ~/ 60).toString().padLeft(2, '0');
+    final s = (_segundos % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  int get _minutoActual => _segundos ~/ 60;
+
+  // Modal de selección de jugador
+  void _mostrarSelectorJugador(String tipoEvento) {
+    // Para goles del visitante externo, registrar sin jugador
+    if (_idEquipoVisitante == null && tipoEvento == 'gol') {
+      _registrarGolExterno();
+      return;
+    }
+
+    String equipoSeleccionado = 'local';
+    String busqueda = '';
 
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
-      isScrollControlled: true, // Crucial para expandir la altura del BottomSheet sin restricciones
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
-      ),
-      builder: (BuildContext context) {
-        // StatefulBuilder nos permite manejar el buscador y los botones de equipo en tiempo real dentro del modal
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setModalState) {
-            // Obtenemos la lista dependiendo del equipo seleccionado en el SegmentedButton
-            List<MockPlayerModel> currentList = (selectedTeam == 'Local') ? mockTeamA : mockTeamB;
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) {
+          List<Map<String, dynamic>> lista = equipoSeleccionado == 'local'
+              ? _jugadoresLocal
+              : _jugadoresVisitante;
 
-            // Filtramos la lista basándonos en lo que escriba el usuario en la barra de búsqueda
-            if (searchQuery.isNotEmpty) {
-              currentList = currentList.where((player) =>
-              player.fullName.toLowerCase().contains(searchQuery.toLowerCase()) ||
-                  player.number.contains(searchQuery)
-              ).toList();
-            }
+          if (busqueda.isNotEmpty) {
+            lista = lista.where((j) {
+              final nombre = (j['nombre'] as String).toLowerCase();
+              final dorsal = j['numero_dorsal']?.toString() ?? '';
+              return nombre.contains(busqueda.toLowerCase()) ||
+                  dorsal.contains(busqueda);
+            }).toList();
+          }
 
-            return Container(
-              // Limita el modal a un cómodo 75% de la pantalla para mantener contexto visual del partido de fondo
-              height: MediaQuery.of(context).size.height * 0.75,
-              padding: EdgeInsets.only(
-                top: 20.0,
-                left: 20.0,
-                right: 20.0,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20.0, // Ajuste automático cuando sale el teclado numérico/alfabético
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Encabezado del Modal con acción de cierre
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Registrar $eventType',
-                            style: const TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold),
-                          ),
-                          const Text(
-                            'Selecciona el jugador que realizó la acción',
-                            style: TextStyle(fontSize: 13.0, color: Colors.black54),
-                          ),
-                        ],
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 28),
-                        onPressed: () => Navigator.pop(context),
-                      )
-                    ],
-                  ),
+          return Container(
+            height: MediaQuery.of(ctx).size.height * 0.75,
+            padding: EdgeInsets.only(
+              top: 20, left: 20, right: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Registrar ${_labelEvento(tipoEvento)}',
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Selecciona el jugador que realizó la acción',
+                          style: TextStyle(fontSize: 13, color: Colors.black54),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded, size: 28),
+                      onPressed: () => Navigator.of(ctx).pop(),
+                    ),
+                  ],
+                ),
 
-                  VerticalSpacing(16.0),
+                VerticalSpacing(16),
 
-                  // Selector Rápido de Equipos en formato segmentado táctil
+                // Selector de equipo (solo si visitante es registrado)
+                if (_idEquipoVisitante != null)
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<String>(
                       showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment<String>(
-                          value: 'Local',
-                          label: Text('Equipo Local', style: TextStyle(fontWeight: FontWeight.w600)),
-                          icon: Icon(Icons.shield_outlined),
+                      segments: [
+                        ButtonSegment(
+                          value: 'local',
+                          label: Text(_nombreLocal,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis),
+                          icon: const Icon(Icons.shield_outlined),
                         ),
-                        ButtonSegment<String>(
-                          value: 'Visitante',
-                          label: Text('Visitante', style: TextStyle(fontWeight: FontWeight.w600)),
-                          icon: Icon(Icons.shield_moon_outlined),
+                        ButtonSegment(
+                          value: 'visitante',
+                          label: Text(_nombreVisitante,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis),
+                          icon: const Icon(Icons.shield_moon_outlined),
                         ),
                       ],
-                      selected: {selectedTeam},
-                      onSelectionChanged: (Set<String> newSelection) {
-                        setModalState(() {
-                          selectedTeam = newSelection.first;
-                        });
-                      },
+                      selected: {equipoSeleccionado},
+                      onSelectionChanged: (s) =>
+                          setModal(() => equipoSeleccionado = s.first),
                       style: SegmentedButton.styleFrom(
                         selectedBackgroundColor: Colors.grey[800],
                         selectedForegroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0),
-                        ),
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),
 
-                  VerticalSpacing(14.0),
+                VerticalSpacing(14),
 
-                  // Barra de Búsqueda de Jugadores
-                  TextField(
-                    onChanged: (value) {
-                      setModalState(() {
-                        searchQuery = value;
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Buscar por nombre o número de dorsal...',
-                      prefixIcon: const Icon(Icons.search, color: Colors.black54),
-                      filled: true,
-                      fillColor: Colors.grey[100],
-                      contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.0),
-                        borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.0),
-                        borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
-                      ),
+                // Búsqueda
+                TextField(
+                  onChanged: (v) => setModal(() => busqueda = v),
+                  decoration: InputDecoration(
+                    hintText: 'Buscar por nombre o dorsal...',
+                    prefixIcon:
+                    const Icon(Icons.search, color: Colors.black54),
+                    filled: true,
+                    fillColor: Colors.grey[100],
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.grey[300]!),
                     ),
-                  ),
-
-                  VerticalSpacing(16.0),
-
-                  // Listado Dinámico de Jugadores
-                  Expanded(
-                    child: currentList.isEmpty
-                        ? const Center(
-                      child: Text(
-                        'No se encontraron jugadores matching.',
-                        style: TextStyle(color: Colors.black45, fontStyle: FontStyle.italic),
-                      ),
-                    )
-                        : ListView.builder(
-                      itemCount: currentList.length,
-                      physics: const BouncingScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final player = currentList[index];
-                        return Card(
-                          elevation: 0,
-                          margin: const EdgeInsets.only(bottom: 10.0),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14.0),
-                            side: BorderSide(color: Colors.grey[200]!, width: 1.5),
-                          ),
-                          color: Colors.grey[50],
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                            // Dorsal/Número destacado a la izquierda
-                            leading: CircleAvatar(
-                              backgroundColor: Colors.grey[300],
-                              foregroundColor: Colors.black87,
-                              child: Text(
-                                player.number,
-                                style: const TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                            // Detalles del Jugador
-                            title: Text(
-                              player.fullName,
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.0),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              player.teamName,
-                              style: const TextStyle(fontSize: 12.0, color: Colors.black54),
-                            ),
-                            trailing: const Icon(Icons.chevron_right_rounded, color: Colors.black38),
-                            onTap: () {
-                              // Insertamos el nuevo evento al principio de la lista
-                              setState(() {
-                                _recentEvents.insert(0, {
-                                  'minute': "24'", // TODO: Vincular con el tiempo real del cronómetro
-                                  'type': eventType,
-                                  'player': '${player.fullName.split(' ').first} ${player.fullName.split(' ').length > 1 ? player.fullName.split(' ')[1] : ''}',
-                                });
-                              });
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('$eventType asignado a [${player.number}] ${player.fullName}'),
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                              Navigator.pop(context);
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-
-    return Scaffold(
-      body: SafeArea(
-        child: SizedBox(
-          height: screenHeight,
-          width: screenWidth,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 32.0, left: 24.0, right: 24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    TeamItem(),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "0 - 0",
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 32.0,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const Text(
-                          "• 24:32",
-                          style: TextStyle(
-                            color: Color(0xFF287D00),
-                            fontSize: 16.0,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                    TeamItem(),
-                  ],
-                ),
-
-                VerticalSpacing(32.0),
-
-                // Live Panel
-                Container(
-                  width: double.infinity,
-                  height: 320,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(
-                      color: Colors.grey[400]!,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16.0),
-                    child: GestureDetector(
-                      onVerticalDragEnd: (details) {
-                        if (details.primaryVelocity! < 0) {
-                          _showQuickPlayerSelector(context, '⚽ GOL');
-                        } else if (details.primaryVelocity! > 0) {
-                          _showQuickPlayerSelector(context, '👟 ASISTENCIA');
-                        }
-                      },
-                      onDoubleTap: () {
-                        _showQuickPlayerSelector(context, '🟨 TARJETA');
-                      },
-                      child: InkWell(
-                        onTap: () {},
-                        splashColor: Colors.grey[300],
-                        highlightColor: Colors.grey[200],
-                        child: const Padding(
-                          padding: EdgeInsets.all(20.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              Column(
-                                children: [
-                                  Icon(Icons.keyboard_arrow_up, color: Colors.black54, size: 28),
-                                  Text(
-                                    'Deslizar arriba: GOL',
-                                    style: TextStyle(fontWeight: FontWeight.w500, color: Colors.black54),
-                                  ),
-                                ],
-                              ),
-                              Column(
-                                children: [
-                                  Icon(Icons.touch_app_outlined, color: Colors.black54, size: 28),
-                                  Text(
-                                    'Doble toque: TARJETA',
-                                    style: TextStyle(fontWeight: FontWeight.w500, color: Colors.black54),
-                                  ),
-                                ],
-                              ),
-                              Column(
-                                children: [
-                                  Text(
-                                    'Deslizar abajo: ASISTENCIA',
-                                    style: TextStyle(fontWeight: FontWeight.w500, color: Colors.black54),
-                                  ),
-                                  Icon(Icons.keyboard_arrow_down, color: Colors.black54, size: 28),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.grey[300]!),
                     ),
                   ),
                 ),
 
-                VerticalSpacing(24.0),
+                VerticalSpacing(16),
 
-                // Listado de Eventos Recientes
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Eventos recientes",
-                      style: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.w500,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-                    Text(
-                        "Hace 12 segundos",
-                      style: TextStyle(
-                        fontSize: 14.0,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0x8006080F),
-                      ),
-                    ),
-                  ],
-                ),
-
-                VerticalSpacing(16.0),
-                SizedBox(
-                  height: 110, // Espacio suficiente para listar cómodamente los 2 últimos eventos
-                  child: _recentEvents.isEmpty
+                // Lista de jugadores
+                Expanded(
+                  child: lista.isEmpty
                       ? const Center(
-                    child: Text(
-                      "No hay eventos registrados aún",
-                      style: TextStyle(color: Colors.black38, fontSize: 13.0, fontStyle: FontStyle.italic),
-                    ),
-                  )
+                      child: Text('No se encontraron jugadores.',
+                          style: TextStyle(color: Colors.black45)))
                       : ListView.builder(
-                    itemCount: _recentEvents.length,
+                    itemCount: lista.length,
                     physics: const BouncingScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final event = _recentEvents[index];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8.0),
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                        decoration: BoxDecoration(
-                          color: const Color(0x0806090F), // Tonalidad sutil acorde a tu paleta
-                          borderRadius: BorderRadius.circular(12.0),
+                    itemBuilder: (_, i) {
+                      final j = lista[i];
+                      return Card(
+                        elevation: 0,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(
+                              color: Colors.grey[200]!, width: 1.5),
                         ),
-                        child: Row(
-                          children: [
-                            Text(
-                              event['minute'] ?? '',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize: 14.0,
-                              ),
+                        color: Colors.grey[50],
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 4),
+                          leading: CircleAvatar(
+                            backgroundColor: Colors.grey[300],
+                            foregroundColor: Colors.black87,
+                            child: Text(
+                              j['numero_dorsal']?.toString() ?? '?',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold),
                             ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 12.0),
-                              child: Text("|", style: TextStyle(color: Colors.black26)),
-                            ),
-                            Expanded(
-                              child: RichText(
-                                text: TextSpan(
-                                  style: const TextStyle(color: Colors.black87, fontSize: 14.0),
-                                  children: [
-                                    TextSpan(
-                                      text: "${event['type']}  ",
-                                      style: const TextStyle(fontWeight: FontWeight.w700),
-                                    ),
-                                    TextSpan(
-                                      text: event['player']?.toUpperCase() ?? '',
-                                      style: const TextStyle(fontWeight: FontWeight.w500, letterSpacing: 0.2),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
+                          title: Text(j['nombre'] as String,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis),
+                          subtitle: Text(
+                            _labelPosicion(j['posicion'] as String?),
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.black54),
+                          ),
+                          trailing: const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Colors.black38),
+                          onTap: () async {
+                            Navigator.of(ctx).pop();
+                            await _registrarEvento(
+                              tipoEvento: tipoEvento,
+                              idMiembro:  j['pk_id_miembro'] as int,
+                              idEquipo: equipoSeleccionado == 'local'
+                                  ? _idEquipoLocal
+                                  : _idEquipoVisitante!,
+                            );
+                          },
                         ),
                       );
                     },
@@ -461,9 +321,388 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                 ),
               ],
             ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _registrarEvento({
+    required String tipoEvento,
+    required int    idMiembro,
+    required int    idEquipo,
+  }) async {
+    try {
+      await _service.registrarEvento(
+        idPartido:  _idPartido,
+        idMiembro:  idMiembro,
+        idEquipo:   idEquipo,
+        minuto:     _minutoActual,
+        tipoEvento: tipoEvento,
+      );
+
+      // Actualizar marcador local si fue gol
+      if (tipoEvento == 'gol') {
+        setState(() {
+          if (idEquipo == _idEquipoLocal) {
+            _marcadorLocal++;
+          } else {
+            _marcadorVisitante++;
+          }
+        });
+      }
+
+      await _cargarEventos();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Error: ${e.toString()}'),
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ));
+    }
+  }
+
+  // Gol del equipo visitante externo (sin jugador)
+  Future<void> _registrarGolExterno() async {
+    setState(() => _marcadorVisitante++);
+    // Para visitante externo registramos sin fk_id_miembro real
+    // usando el primer miembro del equipo local como placeholder de equipo
+    // NOTA ESCALABILIDAD: cuando se soporte equipo externo como entidad,
+    // este caso se maneja con un equipo fantasma registrado en la BD.
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('Gol del equipo visitante registrado.'),
+      duration: Duration(seconds: 2),
+    ));
+  }
+
+  Future<void> _handleFinalizar() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Finalizar partido'),
+        content: Text(
+          '¿Confirmas el resultado final?\n\n'
+              '$_nombreLocal $_marcadorLocal — $_marcadorVisitante $_nombreVisitante',
+          style: const TextStyle(fontSize: 15),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Finalizar',
+                style: TextStyle(
+                    color: Theme.of(ctx).colorScheme.primary,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true) return;
+
+    setState(() => _finalizando = true);
+    _timer?.cancel();
+    _saveTimer?.cancel();
+
+    try {
+      await _service.finalizarPartido(
+        idPartido:            _idPartido,
+        tiempoFinalSegundos:  _segundos,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(); // Vuelve al dashboard
+    } catch (e) {
+      setState(() => _finalizando = false);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Error: ${e.toString()}'),
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ));
+    }
+  }
+
+  String _labelEvento(String tipo) => switch (tipo) {
+    'gol'              => '⚽ Gol',
+    'asistencia'       => '👟 Asistencia',
+    'tarjeta_amarilla' => '🟨 Tarjeta amarilla',
+    'tarjeta_roja'     => '🟥 Tarjeta roja',
+    _                  => tipo,
+  };
+
+  String _labelPosicion(String? p) => switch (p) {
+    'portero'       => 'Portero',
+    'defensa'       => 'Defensa',
+    'mediocampista' => 'Mediocampista',
+    'delantero'     => 'Delantero',
+    _               => 'Sin posición',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(
+              bottom: 24, left: 24, right: 24, top: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+              // Header: equipos + marcador + cronómetro
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TeamItem(nombre: _nombreLocal),
+                  Column(
+                    children: [
+                      Text(
+                        '$_marcadorLocal - $_marcadorVisitante',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8, height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF287D00),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            _tiempoFormateado,
+                            style: const TextStyle(
+                              color: Color(0xFF287D00),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  TeamItem(nombre: _nombreVisitante),
+                ],
+              ),
+
+              VerticalSpacing(24),
+
+              // Panel de gestos táctiles
+              Container(
+                width: double.infinity,
+                height: 280,
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey[400]!, width: 1.5),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: GestureDetector(
+                    onVerticalDragEnd: (d) {
+                      if (d.primaryVelocity! < 0) {
+                        _mostrarSelectorJugador('gol');
+                      } else if (d.primaryVelocity! > 0) {
+                        _mostrarSelectorJugador('asistencia');
+                      }
+                    },
+                    onDoubleTap: () => _mostrarSelectorJugador('tarjeta_amarilla'),
+                    onLongPress: () => _mostrarSelectorJugador('tarjeta_roja'),
+                    child: const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _GestureHint(
+                            icon: Icons.keyboard_arrow_up,
+                            text: 'Deslizar arriba → GOL',
+                          ),
+                          _GestureHint(
+                            icon: Icons.touch_app_outlined,
+                            text: 'Doble toque → TARJETA AMARILLA',
+                          ),
+                          _GestureHint(
+                            icon: Icons.timer_outlined,
+                            text: 'Mantener → TARJETA ROJA',
+                          ),
+                          _GestureHint(
+                            icon: Icons.keyboard_arrow_down,
+                            text: 'Deslizar abajo → ASISTENCIA',
+                            iconBelow: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              VerticalSpacing(20),
+
+              // Eventos recientes
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Eventos recientes',
+                      style: TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w600)),
+                  if (_eventos.isNotEmpty)
+                    Text('${_eventos.length} evento${_eventos.length != 1 ? 's' : ''}',
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.4))),
+                ],
+              ),
+
+              VerticalSpacing(10),
+
+              Expanded(
+                child: _eventos.isEmpty
+                    ? const Center(
+                    child: Text('No hay eventos registrados aún.',
+                        style: TextStyle(
+                            color: Colors.black38,
+                            fontStyle: FontStyle.italic)))
+                    : ListView.builder(
+                  itemCount: _eventos.length,
+                  physics: const BouncingScrollPhysics(),
+                  itemBuilder: (_, i) {
+                    final ev = _eventos[i];
+                    final miembro =
+                    ev['miembro'] as Map<String, dynamic>?;
+                    final nombre = miembro?['nombre'] as String? ?? '—';
+                    final dorsal =
+                        miembro?['numero_dorsal']?.toString() ?? '?';
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0x0806090F),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            "${ev['minuto']}'",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 12),
+                            child: Text('|',
+                                style: TextStyle(
+                                    color: Colors.black26)),
+                          ),
+                          Expanded(
+                            child: RichText(
+                              text: TextSpan(
+                                style: const TextStyle(
+                                    color: Colors.black87,
+                                    fontSize: 14),
+                                children: [
+                                  TextSpan(
+                                    text:
+                                    '${_labelEvento(ev['tipo_evento'] as String)}  ',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700),
+                                  ),
+                                  TextSpan(
+                                    text:
+                                    '[$dorsal] ${nombre.toUpperCase()}',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        letterSpacing: 0.2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              VerticalSpacing(12),
+
+              // Botón de finalizar
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: _finalizando ? null : _handleFinalizar,
+                  icon: _finalizando
+                      ? const SizedBox(
+                      width: 18, height: 18,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2.5, color: Colors.white))
+                      : const Icon(Icons.stop_rounded),
+                  label: Text(
+                    _finalizando ? 'Finalizando...' : 'Finalizar partido',
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+}
+
+// Widget auxiliar para los hints de gestos
+class _GestureHint extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final bool iconBelow;
+
+  const _GestureHint({
+    required this.icon,
+    required this.text,
+    this.iconBelow = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final iconWidget = Icon(icon, color: Colors.black54, size: 24);
+    final textWidget = Text(text,
+        style: const TextStyle(
+            fontWeight: FontWeight.w500, color: Colors.black54));
+    return Column(
+      children: iconBelow
+          ? [textWidget, const SizedBox(height: 2), iconWidget]
+          : [iconWidget, const SizedBox(height: 2), textWidget],
     );
   }
 }

@@ -7,7 +7,7 @@ class TeamService {
 
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  // Listar equipos con nombre del club y conteo de miembro
+  // Listar equipos con nombre del club y conteo de miembros
   Future<List<Map<String, dynamic>>> listarEquipos() async {
     final data = await _supabase
         .from('equipos')
@@ -39,6 +39,46 @@ class TeamService {
     return List<Map<String, dynamic>>.from(data);
   }
 
+  // Jugadores asignados a un equipo específico
+  Future<List<Map<String, dynamic>>> listarJugadoresDeEquipo(int idEquipo) async {
+    final data = await _supabase
+        .from('miembros')
+        .select('pk_id_miembro, nombre, numero_dorsal, posicion, numero_documento')
+        .eq('fk_id_equipo', idEquipo)
+        .order('numero_dorsal', ascending: true);
+    return List<Map<String, dynamic>>.from(data);
+  }
+
+  // Jugadores sin equipo asignado (disponibles para agregar)
+  Future<List<Map<String, dynamic>>> listarJugadoresSinEquipo() async {
+    final data = await _supabase
+        .from('miembros')
+        .select('pk_id_miembro, nombre, numero_dorsal, posicion, numero_documento')
+        .isFilter('fk_id_equipo', null)
+        .order('nombre', ascending: true);
+    return List<Map<String, dynamic>>.from(data);
+  }
+
+  // Asignar jugador a equipo
+  Future<void> asignarJugadorAEquipo({
+    required int idMiembro,
+    required int idEquipo,
+  }) async {
+    await _supabase
+        .from('miembros')
+        .update({'fk_id_equipo': idEquipo})
+        .eq('pk_id_miembro', idMiembro);
+  }
+
+  // Quitar jugador de su equipo (fk_id_equipo = NULL)
+  Future<void> quitarJugadorDeEquipo({required int idMiembro}) async {
+    await _supabase
+        .from('miembros')
+        .update({'fk_id_equipo': null})
+        .eq('pk_id_miembro', idMiembro);
+  }
+
+  // Crear equipo
   Future<void> crearEquipo({
     required String nombreEquipo,
     required int idClub,
@@ -49,6 +89,7 @@ class TeamService {
     });
   }
 
+  // Actualizar equipo
   Future<void> actualizarEquipo({
     required int    idEquipo,
     required String nombreEquipo,
@@ -63,8 +104,6 @@ class TeamService {
         .eq('pk_id_equipo', idEquipo);
   }
 
-  // ON DELETE SET NULL en miembros: los jugadores no se eliminan,
-  // quedan sin equipo asignado.
   Future<void> eliminarEquipo({required int idEquipo}) async {
     await _supabase
         .from('equipos')
