@@ -232,7 +232,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'El documento es requerido';
-                  if (v.trim().length < 6) return 'Documento inválido';
+                  if (v.trim().length < 3) return 'Documento inválido';
                   return null;
                 },
               ),

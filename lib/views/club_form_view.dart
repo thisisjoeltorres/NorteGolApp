@@ -146,7 +146,6 @@ class _ClubFormViewState extends State<ClubFormView> {
                   hasPadding: false,
                   isLoading: _isLoading,
                 ),
-
               ],
             ),
           ),

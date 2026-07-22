@@ -1,12 +1,15 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:nortegol_app/views/components/primary_button.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-class PlayerCredentialsView extends StatelessWidget {
+class PlayerCredentialsView extends StatefulWidget {
   final String nombreJugador;
   final String email;
   final String password;
@@ -18,60 +21,103 @@ class PlayerCredentialsView extends StatelessWidget {
     required this.password,
   });
 
-  // Texto de credenciales formateado para compartir
+  @override
+  State<PlayerCredentialsView> createState() => _PlayerCredentialsViewState();
+}
+
+class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
+  // Key del widget que queremos capturar como imagen
+  final GlobalKey _captureKey = GlobalKey();
+  bool _capturando = false;
+
+  String get _documento => widget.email.split('@').first;
+
   String get _textoCredenciales =>
       '🟢 Credenciales NorteGol\n\n'
-          'Jugador: $nombreJugador\n'
-          'Usuario (documento): ${email.split('@').first}\n'
-          'Contraseña: $password\n\n'
+          'Jugador: ${widget.nombreJugador}\n'
+          'Usuario (documento): $_documento\n'
+          'Contraseña: ${widget.password}\n\n'
           'Descarga la app NorteGol e inicia sesión con estos datos.\n'
           '⚠️ Guarda esta contraseña en un lugar seguro.';
 
-  Future<void> _copiar(BuildContext context) async {
+  // Copiar texto
+  Future<void> _copiar() async {
     await Clipboard.setData(ClipboardData(text: _textoCredenciales));
-    if (!context.mounted) return;
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
       content: Text('Credenciales copiadas al portapapeles.'),
       behavior: SnackBarBehavior.floating,
     ));
   }
 
+  // Compartir texto
   Future<void> _compartir() async {
     await Share.share(_textoCredenciales, subject: 'Credenciales NorteGol');
   }
 
-  Future<void> _descargarTxt(BuildContext context) async {
+  // Capturar la tarjeta como PNG y compartir
+  Future<void> _guardarComoImagen() async {
+    setState(() => _capturando = true);
+
     try {
-      final dir      = await getApplicationDocumentsDirectory();
-      final archivo  = File(
-          '${dir.path}/credenciales_${email.split('@').first}.txt');
-      await archivo.writeAsString(_textoCredenciales);
+      // Esperar un frame para que el estado se pinte
+      await Future.delayed(const Duration(milliseconds: 100));
 
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Guardado en ${archivo.path}'),
-        behavior: SnackBarBehavior.floating,
-      ));
+      final boundary = _captureKey.currentContext?.findRenderObject()
+      as RenderRepaintBoundary?;
 
-      // Compartir el archivo para que el entrenador lo envíe por WhatsApp, etc.
+      if (boundary == null) {
+        _snack('No se pudo capturar la pantalla.');
+        return;
+      }
+
+      // Capturar con resolución x3 para que se vea nítido al compartir
+      final image = await boundary.toImage(pixelRatio: 3.0);
+      final byteData =
+      await image.toByteData(format: ui.ImageByteFormat.png);
+
+      if (byteData == null) {
+        _snack('Error al generar la imagen.');
+        return;
+      }
+
+      final bytes = byteData.buffer.asUint8List();
+
+      // Guardar en directorio temporal
+      final dir     = await getTemporaryDirectory();
+      final archivo = File('${dir.path}/credenciales_$_documento.png');
+      await archivo.writeAsBytes(bytes);
+
+      if (!mounted) return;
+
+      // Abrir share sheet con la imagen
       await Share.shareXFiles(
-        [XFile(archivo.path)],
-        subject: 'Credenciales NorteGol — $nombreJugador',
+        [XFile(archivo.path, mimeType: 'image/png')],
+        subject: 'Credenciales NorteGol — ${widget.nombreJugador}',
       );
     } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error al guardar: $e'),
-        behavior: SnackBarBehavior.floating,
-      ));
+      if (!mounted) return;
+      _snack('Error al capturar: $e');
+    } finally {
+      if (mounted) setState(() => _capturando = false);
     }
   }
 
-  Future<void> _confirmarContinuar(BuildContext context) async {
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(msg),
+      behavior: SnackBarBehavior.floating,
+    ));
+  }
+
+  // Confirmar salida
+  Future<void> _confirmarContinuar() async {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape:
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('¿Ya guardaste las credenciales?'),
         content: const Text(
           'Una vez que salgas de esta pantalla no podrás volver a ver '
@@ -81,11 +127,7 @@ class PlayerCredentialsView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(
-                'Volver',
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface),
-            ),
+            child: const Text('Volver'),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -101,11 +143,10 @@ class PlayerCredentialsView extends StatelessWidget {
       ),
     );
 
-    if (confirmar == true && context.mounted) {
-      // Pop dos veces: cierra esta vista Y el formulario de creación
-      Navigator.of(context)
-        ..pop(true)   // PlayerCredentialsView -> devuelve true al formulario
-        ..pop(true);  // PlayerFormView -> devuelve true a PlayersView para refrescar
+    if (confirmar == true && mounted) {
+      // pushReplacement ya limpió el formulario de la pila,
+      // así que un solo pop basta para volver a PlayersView con true.
+      Navigator.of(context).pop(true);
     }
   }
 
@@ -117,11 +158,9 @@ class PlayerCredentialsView extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false, // no hay "volver" aquí a propósito
-        title: const Text(
-          'Jugador creado',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
+        automaticallyImplyLeading: false,
+        title: const Text('Jugador creado',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -143,110 +182,121 @@ class PlayerCredentialsView extends StatelessWidget {
                         color: const Color(0xFF287D00).withOpacity(0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.check_circle_rounded,
-                        color: Color(0xFF287D00),
-                        size: 40,
-                      ),
+                      child: const Icon(Icons.check_circle_rounded,
+                          color: Color(0xFF287D00), size: 40),
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      nombreJugador,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w700),
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(widget.nombreJugador,
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w700),
+                        textAlign: TextAlign.center),
                     const SizedBox(height: 4),
-                    Text(
-                      'fue registrado exitosamente.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.5),
-                      ),
-                    ),
+                    Text('fue registrado exitosamente.',
+                        style: TextStyle(
+                            fontSize: 14,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.5))),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
-              // Tarjeta de credenciales
-              const Text(
-                'Credenciales de acceso',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Compártelas con el jugador. No se mostrarán de nuevo.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.5),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withOpacity(0.2),
+              // Tarjeta captuable
+              // Todo lo que esté dentro del RepaintBoundary
+              // es lo que se captura como imagen.
+              RepaintBoundary(
+                key: _captureKey,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainer,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .outline
+                          .withOpacity(0.2),
+                    ),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _CredencialRow(
-                      label: 'Usuario',
-                      valor: email.split('@').first, // el documento
-                      hint:  '(número de documento)',
-                    ),
-                    const SizedBox(height: 20),
-                    _CredencialRow(
-                      label: 'Contraseña',
-                      valor: password,
-                      hint:  '(generada automáticamente)',
-                      esPassword: true,
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Aviso de seguridad
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.amber.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.withOpacity(0.4)),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.warning_amber_rounded,
-                        color: Colors.amber, size: 18),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Una vez salgas de esta pantalla, la contraseña '
-                            'no podrá recuperarse. Guárdala o compártela ahora.',
-                        style: TextStyle(fontSize: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Logo + título de la tarjeta
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(Icons.sports_soccer_rounded,
+                                size: 16,
+                                color:
+                                Theme.of(context).colorScheme.onSurface),
+                          ),
+                          const SizedBox(width: 8),
+                          Text('NorteGol',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              )),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+
+                      // Credenciales
+                      _CredencialRow(
+                        label: 'Jugador',
+                        valor: widget.nombreJugador,
+                        hint:  '',
+                      ),
+                      const SizedBox(height: 14),
+                      _CredencialRow(
+                        label: 'Usuario',
+                        valor: _documento,
+                        hint:  '(número de documento)',
+                      ),
+                      const SizedBox(height: 14),
+                      _CredencialRow(
+                        label: 'Contraseña',
+                        valor: widget.password,
+                        hint:  '(generada automáticamente)',
+                        esPassword: true,
+                      ),
+
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.warning_amber_rounded,
+                                color: Colors.amber, size: 14),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Guarda esta contraseña. No podrá recuperarse.',
+                                style: TextStyle(fontSize: 11),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
@@ -255,16 +305,14 @@ class PlayerCredentialsView extends StatelessWidget {
               // Botones de acción
               Row(
                 children: [
-                  // Copiar
                   Expanded(
                     child: _AccionBtn(
                       icon:  Icons.copy_rounded,
                       label: 'Copiar',
-                      onTap: () => _copiar(context),
+                      onTap: _copiar,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  // Compartir
                   Expanded(
                     child: _AccionBtn(
                       icon:  Icons.share_rounded,
@@ -273,12 +321,14 @@ class PlayerCredentialsView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  // Descargar/guardar
                   Expanded(
                     child: _AccionBtn(
-                      icon:  Icons.download_rounded,
-                      label: 'Guardar',
-                      onTap: () => _descargarTxt(context),
+                      icon:    _capturando
+                          ? Icons.hourglass_top_rounded
+                          : Icons.image_rounded,
+                      label:   'Guardar',
+                      onTap:   _capturando ? () {} : _guardarComoImagen,
+                      loading: _capturando,
                     ),
                   ),
                 ],
@@ -286,14 +336,14 @@ class PlayerCredentialsView extends StatelessWidget {
 
               const Spacer(),
 
-              // Botón de continuar
               PrimaryButton(
-                buttonText: 'Continuar',
-                onButtonPressed: () => _confirmarContinuar(context),
-                hasPadding: false,
+                buttonText: AppLocalizations.of(context)!.continueNext,
+                onButtonPressed: _confirmarContinuar,
                 isButtonEnabled: true,
+                hasPadding: false,
               ),
-              VerticalSpacing(16.0),
+
+              VerticalSpacing(16.0)
             ],
           ),
         ),
@@ -302,7 +352,7 @@ class PlayerCredentialsView extends StatelessWidget {
   }
 }
 
-// Widget: fila de credencial con opción de revelar
+// Fila de credencial con toggle de visualizar
 class _CredencialRow extends StatefulWidget {
   final String label;
   final String valor;
@@ -334,67 +384,65 @@ class _CredencialRowState extends State<_CredencialRow> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.45),
-                ),
-              ),
-              const SizedBox(height: 3),
+              if (widget.label.isNotEmpty)
+                Text(widget.label,
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.45))),
+              const SizedBox(height: 2),
               Text(
                 mostrar ? widget.valor : '••••••••••',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: mostrar ? 1.5 : 2,
+                  letterSpacing: mostrar ? 1.2 : 2,
                   fontFamily: 'monospace',
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              Text(
-                widget.hint,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.35),
-                ),
-              ),
+              if (widget.hint.isNotEmpty)
+                Text(widget.hint,
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.35))),
             ],
           ),
         ),
         if (widget.esPassword)
-          IconButton(
-            icon: Icon(
+          GestureDetector(
+            onTap: () => setState(() => _visible = !_visible),
+            child: Icon(
               _visible
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
               size: 20,
               color: Theme.of(context).colorScheme.onSurface,
             ),
-            onPressed: () => setState(() => _visible = !_visible),
           ),
       ],
     );
   }
 }
 
-// Widget: botón de acción compacto
+// Botón de acción compacto
 class _AccionBtn extends StatelessWidget {
-  final IconData icon;
-  final String   label;
+  final IconData     icon;
+  final String       label;
   final VoidCallback onTap;
+  final bool         loading;
 
   const _AccionBtn({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.loading = false,
   });
 
   @override
@@ -409,18 +457,22 @@ class _AccionBtn extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
             children: [
-              Icon(icon,
+              loading
+                  ? SizedBox(
+                  width: 22, height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ))
+                  : Icon(icon,
                   size: 22,
                   color: Theme.of(context).colorScheme.onSurface),
               const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Theme.of(context).colorScheme.onSurface)),
             ],
           ),
         ),
