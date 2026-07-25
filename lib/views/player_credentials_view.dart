@@ -33,19 +33,19 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
   String get _documento => widget.email.split('@').first;
 
   String get _textoCredenciales =>
-      '🟢 Credenciales NorteGol\n\n'
-          'Jugador: ${widget.nombreJugador}\n'
-          'Usuario (documento): $_documento\n'
-          'Contraseña: ${widget.password}\n\n'
-          'Descarga la app NorteGol e inicia sesión con estos datos.\n'
-          '⚠️ Guarda esta contraseña en un lugar seguro.';
+      '${AppLocalizations.of(context)!.credentials} NorteGol\n\n'
+          '${AppLocalizations.of(context)!.player}: ${widget.nombreJugador}\n'
+          '${AppLocalizations.of(context)!.user} (${AppLocalizations.of(context)!.document.toLowerCase()}): $_documento\n'
+          '${AppLocalizations.of(context)!.password}: ${widget.password}\n\n'
+          '${AppLocalizations.of(context)!.downloadApp}\n'
+          '⚠️ ${AppLocalizations.of(context)!.saveSafely}';
 
   // Copiar texto
   Future<void> _copiar() async {
     await Clipboard.setData(ClipboardData(text: _textoCredenciales));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Credenciales copiadas al portapapeles.'),
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(AppLocalizations.of(context)!.credentialsCopied),
       behavior: SnackBarBehavior.floating,
     ));
   }
@@ -67,7 +67,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
       as RenderRepaintBoundary?;
 
       if (boundary == null) {
-        _snack('No se pudo capturar la pantalla.');
+        _snack(AppLocalizations.of(context)!.errorScreenshot);
         return;
       }
 
@@ -77,7 +77,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
       await image.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData == null) {
-        _snack('Error al generar la imagen.');
+        _snack(AppLocalizations.of(context)!.errorImage);
         return;
       }
 
@@ -93,11 +93,11 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
       // Abrir share sheet con la imagen
       await Share.shareXFiles(
         [XFile(archivo.path, mimeType: 'image/png')],
-        subject: 'Credenciales NorteGol — ${widget.nombreJugador}',
+        subject: 'Credenciales NorteGol | ${widget.nombreJugador}',
       );
     } catch (e) {
       if (!mounted) return;
-      _snack('Error al capturar: $e');
+      _snack('${AppLocalizations.of(context)!.errorCapture}: $e');
     } finally {
       if (mounted) setState(() => _capturando = false);
     }
@@ -118,21 +118,19 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
       builder: (ctx) => AlertDialog(
         shape:
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('¿Ya guardaste las credenciales?'),
-        content: const Text(
-          'Una vez que salgas de esta pantalla no podrás volver a ver '
-              'la contraseña generada.\n\n'
-              '¿Seguro que quieres continuar?',
+        title: Text(AppLocalizations.of(context)!.questionCredentials),
+        content: Text(
+          AppLocalizations.of(context)!.onceYouLeave,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Volver'),
+            child: Text(AppLocalizations.of(context)!.goBack),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
-              'Sí, continuar',
+              AppLocalizations.of(context)!.yesContinue,
               style: TextStyle(
                 color: Theme.of(ctx).colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
@@ -159,7 +157,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
         elevation: 0,
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
-        title: const Text('Jugador creado',
+        title: Text(AppLocalizations.of(context)!.playerCreated,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         centerTitle: true,
       ),
@@ -170,7 +168,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              const SizedBox(height: 16),
+              VerticalSpacing(16.0),
 
               // Encabezado de éxito
               Center(
@@ -185,13 +183,13 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                       child: const Icon(Icons.check_circle_rounded,
                           color: Color(0xFF287D00), size: 40),
                     ),
-                    const SizedBox(height: 12),
+                    VerticalSpacing(12.0),
                     Text(widget.nombreJugador,
                         style: const TextStyle(
                             fontSize: 20, fontWeight: FontWeight.w700),
                         textAlign: TextAlign.center),
-                    const SizedBox(height: 4),
-                    Text('fue registrado exitosamente.',
+                    VerticalSpacing(4.0),
+                    Text(AppLocalizations.of(context)!.registeredSuccessfully,
                         style: TextStyle(
                             fontSize: 14,
                             color: Theme.of(context)
@@ -202,7 +200,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                 ),
               ),
 
-              const SizedBox(height: 28),
+              VerticalSpacing(24.0),
 
               // Tarjeta captuable
               // Todo lo que esté dentro del RepaintBoundary
@@ -242,7 +240,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                                 color:
                                 Theme.of(context).colorScheme.onSurface),
                           ),
-                          const SizedBox(width: 8),
+                          HorizontalSpacing(8.0),
                           Text('NorteGol',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
@@ -251,36 +249,36 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                               )),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      VerticalSpacing(16.0),
 
                       // Credenciales
                       _CredencialRow(
-                        label: 'Jugador',
+                        label: AppLocalizations.of(context)!.player,
                         valor: widget.nombreJugador,
                         hint:  '',
                       ),
-                      const SizedBox(height: 14),
+                      VerticalSpacing(14.0),
                       _CredencialRow(
-                        label: 'Usuario',
+                        label: AppLocalizations.of(context)!.user,
                         valor: _documento,
-                        hint:  '(número de documento)',
+                        hint:  '(${AppLocalizations.of(context)!.documentNumber})',
                       ),
-                      const SizedBox(height: 14),
+                      VerticalSpacing(14.0),
                       _CredencialRow(
-                        label: 'Contraseña',
+                        label: AppLocalizations.of(context)!.password,
                         valor: widget.password,
-                        hint:  '(generada automáticamente)',
+                        hint:  '(${AppLocalizations.of(context)!.generatedAutomatically})',
                         esPassword: true,
                       ),
 
-                      const SizedBox(height: 16),
+                      VerticalSpacing(16.0),
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: Colors.amber.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Row(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(Icons.warning_amber_rounded,
@@ -288,7 +286,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                             SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Guarda esta contraseña. No podrá recuperarse.',
+                                AppLocalizations.of(context)!.saveThisPassword,
                                 style: TextStyle(fontSize: 11),
                               ),
                             ),
@@ -300,34 +298,34 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              VerticalSpacing(24.0),
 
               // Botones de acción
               Row(
                 children: [
                   Expanded(
                     child: _AccionBtn(
-                      icon:  Icons.copy_rounded,
-                      label: 'Copiar',
+                      icon: Icons.copy_rounded,
+                      label: AppLocalizations.of(context)!.copy,
                       onTap: _copiar,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  HorizontalSpacing(10.0),
                   Expanded(
                     child: _AccionBtn(
-                      icon:  Icons.share_rounded,
-                      label: 'Compartir',
+                      icon: Icons.share_rounded,
+                      label: AppLocalizations.of(context)!.share,
                       onTap: _compartir,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  HorizontalSpacing(10.0),
                   Expanded(
                     child: _AccionBtn(
-                      icon:    _capturando
+                      icon: _capturando
                           ? Icons.hourglass_top_rounded
                           : Icons.image_rounded,
-                      label:   'Guardar',
-                      onTap:   _capturando ? () {} : _guardarComoImagen,
+                      label: AppLocalizations.of(context)!.save,
+                      onTap: _capturando ? () {} : _guardarComoImagen,
                       loading: _capturando,
                     ),
                   ),
@@ -393,7 +391,7 @@ class _CredencialRowState extends State<_CredencialRow> {
                             .colorScheme
                             .onSurface
                             .withOpacity(0.45))),
-              const SizedBox(height: 2),
+              VerticalSpacing(4.0),
               Text(
                 mostrar ? widget.valor : '••••••••••',
                 style: TextStyle(
@@ -467,7 +465,7 @@ class _AccionBtn extends StatelessWidget {
                   : Icon(icon,
                   size: 22,
                   color: Theme.of(context).colorScheme.onSurface),
-              const SizedBox(height: 4),
+              VerticalSpacing(4.0),
               Text(label,
                   style: TextStyle(
                       fontSize: 12,
