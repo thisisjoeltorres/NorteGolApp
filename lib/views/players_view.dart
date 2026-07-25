@@ -29,6 +29,50 @@ class _PlayersViewState extends State<PlayersView> {
     });
   }
 
+  Future<void> _confirmarEliminar(Map<String, dynamic> j) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Eliminar jugador'),
+        content: Text(
+          '¿Seguro que quieres eliminar a ${j['nombre']}?\n\n'
+              'Se eliminará su cuenta de acceso a la app.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Eliminar',
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true) return;
+
+    try {
+      await _service.eliminarJugador(
+        idMiembro: j['pk_id_miembro'] as int,
+        fkUsuario: j['fk_usuario'] as String,
+      );
+      _cargarJugadores();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Error al eliminar: ${e.toString()}'),
+        backgroundColor: Theme.of(context).colorScheme.error,
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
+  }
+
   Future<void> _abrirFormulario({Map<String, dynamic>? playerData}) async {
     final hubocambios = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -148,6 +192,7 @@ class _PlayersViewState extends State<PlayersView> {
                     return PlayerCard(
                       onCardTap:    () {},
                       onEditTap:    () => _abrirFormulario(playerData: j),
+                      onDeleteTap:  () => _confirmarEliminar(j),
                       playerName:   j['nombre'] as String,
                       playerNumber: j['numero_dorsal']?.toString() ?? '—',
                       teamName:     teamName,

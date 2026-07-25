@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:math';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PlayerService {
@@ -8,31 +11,25 @@ class PlayerService {
 
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  // Generador de contraseña segura
-  // 10 caracteres: letras mayúsculas, minúsculas y dígitos.
-  // Sin símbolos raros para que sea fácil de dictar/escribir.
-  // Siempre garantiza al menos 1 mayúscula, 1 minúscula y 1 dígito.
+  // URL base del proyecto (sin /rest/v1)
+  String get _projectUrl => dotenv.env['SUPABASE_URL']!;
+  String get _serviceKey => dotenv.env['SUPABASE_SERVICE_ROLE_KEY']!;
+
   String _generarPassword() {
-    const upper   = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // sin I y O (confunden con 1 y 0)
-    const lower   = 'abcdefghjkmnpqrstuvwxyz';     // sin i, l, o
-    const digits  = '23456789';                     // sin 0 y 1
-    const all     = upper + lower + digits;
-
-    final rng = Random.secure();
-
-    // Garantizar al menos uno de cada tipo
-    final chars = [
+    const upper  = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const lower  = 'abcdefghjkmnpqrstuvwxyz';
+    const digits = '23456789';
+    const all    = upper + lower + digits;
+    final rng    = Random.secure();
+    final chars  = [
       upper [rng.nextInt(upper.length)],
       lower [rng.nextInt(lower.length)],
       digits[rng.nextInt(digits.length)],
-      // 7 caracteres adicionales aleatorios
       for (int i = 0; i < 7; i++) all[rng.nextInt(all.length)],
     ]..shuffle(rng);
-
     return chars.join();
   }
 
-  // Devuelve las credenciales generadas para mostrarlas al entrenador.
   Future<({String email, String password})> crearJugador({
     required String numeroDocumento,
     required String nombre,
@@ -61,22 +58,39 @@ class PlayerService {
     final email    = '$numeroDocumento@nortegol.com';
     final password = _generarPassword();
 
-    // Crear en Auth via RPC
-    final authResult = await _supabase.rpc(
-      'fn_crear_usuario_auth',
-      params: {
-        'p_email':           email,
-        'p_password':        password,
-        'p_nombre_completo': nombre,
-        'p_documento':       numeroDocumento,
+    // Crear usuario via Admin API (evita problemas con GoTrue)
+    final response = await http.post(
+      Uri.parse('$_projectUrl/auth/v1/admin/users'),
+      headers: {
+        'Content-Type':  'application/json',
+        'apikey':        _serviceKey,
+        'Authorization': 'Bearer $_serviceKey',
       },
+      body: jsonEncode({
+        'email':            email,
+        'password':         password,
+        'email_confirm':    true,
+        'user_metadata': {
+          'nombre_completo': nombre,
+          'rol':             'jugador',
+        },
+      }),
     );
 
-    if (authResult == null) {
-      throw Exception('Error al crear las credenciales del jugador.');
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      final body = jsonDecode(response.body);
+      throw Exception(body['message'] ?? 'Error al crear usuario en Auth.');
     }
 
-    final String nuevoUserId = authResult as String;
+    final authUser = jsonDecode(response.body);
+    final String nuevoUserId = authUser['id'] as String;
+
+    // Actualizar numero_documento en public.usuarios
+    // (el trigger ya creó la fila, solo falta el documento)
+    await _supabase
+        .from('usuarios')
+        .update({'numero_documento': numeroDocumento})
+        .eq('id', nuevoUserId);
 
     // Insertar en miembros
     await _supabase.from('miembros').insert({
@@ -106,7 +120,6 @@ class PlayerService {
       if (pctFcDuranteTest != null) 'pct_fc_durante_test': pctFcDuranteTest,
     });
 
-    // Devolver credenciales para mostrar al entrenador
     return (email: email, password: password);
   }
 
@@ -135,5 +148,26 @@ class PlayerService {
         .from('miembros')
         .update(campos)
         .eq('pk_id_miembro', idMiembro);
+  }
+
+  Future<void> eliminarJugador({
+    required int     idMiembro,
+    required String? fkUsuario,
+  }) async {
+    await _supabase
+        .from('miembros')
+        .delete()
+        .eq('pk_id_miembro', idMiembro);
+
+    if (fkUsuario != null) {
+      // Eliminar via Admin API
+      await http.delete(
+        Uri.parse('$_projectUrl/auth/v1/admin/users/$fkUsuario'),
+        headers: {
+          'apikey':        _serviceKey,
+          'Authorization': 'Bearer $_serviceKey',
+        },
+      );
+    }
   }
 }
