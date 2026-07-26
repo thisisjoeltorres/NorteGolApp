@@ -51,7 +51,7 @@ class _ClubFormViewState extends State<ClubFormView> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(isEditing ? 'Club actualizado.' : 'Club creado correctamente.'),
+        content: Text(isEditing ? AppLocalizations.of(context)!.clubUpdated : AppLocalizations.of(context)!.clubCreated),
         backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -62,7 +62,7 @@ class _ClubFormViewState extends State<ClubFormView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error: ${e.toString()}'),
+        content: Text('${AppLocalizations.of(context)!.error}: ${e.toString()}'),
         backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -87,7 +87,7 @@ class _ClubFormViewState extends State<ClubFormView> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          isEditing ? 'Editar club' : 'Nuevo club',
+          isEditing ? AppLocalizations.of(context)!.editClub : AppLocalizations.of(context)!.newClub,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -101,16 +101,16 @@ class _ClubFormViewState extends State<ClubFormView> {
               children: [
                 Text(
                   isEditing
-                      ? 'Modifica los datos del club.'
-                      : 'Registra un nuevo club en la plataforma.',
+                      ? AppLocalizations.of(context)!.modifyClubData
+                      : AppLocalizations.of(context)!.registerNewClub,
                   style: TextStyle(
                     fontSize: 15,
                     color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                   ),
                 ),
                 VerticalSpacing(24),
-                const Text(
-                  'Nombre del club *',
+                Text(
+                  '${AppLocalizations.of(context)!.clubName} *',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
                 ),
                 VerticalSpacing(6),
@@ -125,10 +125,10 @@ class _ClubFormViewState extends State<ClubFormView> {
                   ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) {
-                      return 'El nombre del club es obligatorio';
+                      return AppLocalizations.of(context)!.clubNameMandatory;
                     }
                     if (v.trim().length < 3) {
-                      return 'El nombre debe tener al menos 3 caracteres';
+                      return AppLocalizations.of(context)!.clubNameAtLeast;
                     }
                     return null;
                   },

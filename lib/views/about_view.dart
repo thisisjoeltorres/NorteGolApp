@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class AboutView extends StatelessWidget {
   const AboutView({super.key});
@@ -15,8 +16,8 @@ class AboutView extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Acerca de NorteGol',
+        title: Text(
+          '${AppLocalizations.of(context)!.about} NorteGol',
           style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
         ),
       ),
@@ -36,7 +37,7 @@ class AboutView extends StatelessWidget {
               const SizedBox(height: 16),
 
               Text(
-                'Versión 1.0.0',
+                '${AppLocalizations.of(context)!.version} 1.0.0',
                 style: TextStyle(
                   fontSize: 14,
                   color: Theme.of(context)
@@ -59,33 +60,33 @@ class AboutView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _InfoItem(
-                      label: 'Aplicación',
+                      label: AppLocalizations.of(context)!.app,
                       value: 'NorteGol',
                     ),
                     const Divider(height: 24),
                     _InfoItem(
-                      label: 'Descripción',
+                      label: AppLocalizations.of(context)!.description,
                       value:
-                      'Sistema de gestión y analítica de fútbol amateur para clubes del Norte de Santander.',
+                      AppLocalizations.of(context)!.appDescription,
                     ),
                     const Divider(height: 24),
                     _InfoItem(
-                      label: 'Desarrollador',
-                      value: 'Joel Ropero',
+                      label: AppLocalizations.of(context)!.developer,
+                      value: 'Joel Torres',
                     ),
                     const Divider(height: 24),
                     _InfoItem(
-                      label: 'Universidad',
+                      label: AppLocalizations.of(context)!.university,
                       value: 'Universidad de Pamplona\nSede Villa del Rosario',
                     ),
                     const Divider(height: 24),
                     _InfoItem(
-                      label: 'Versión',
+                      label: AppLocalizations.of(context)!.version,
                       value: '1.0.0',
                     ),
                     const Divider(height: 24),
                     _InfoItem(
-                      label: 'Tecnologías',
+                      label: AppLocalizations.of(context)!.tech,
                       value: 'Flutter · Supabase · PostgreSQL',
                     ),
                   ],
@@ -95,7 +96,7 @@ class AboutView extends StatelessWidget {
               const Spacer(),
 
               Text(
-                '© 2025 NorteGol. Todos los derechos reservados.',
+                '© 2025 NorteGol. ${AppLocalizations.of(context)!.allRights}',
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context)
