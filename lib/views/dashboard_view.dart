@@ -10,12 +10,13 @@ import 'package:nortegol_app/views/profile_view.dart';
 import 'package:nortegol_app/views/teams_view.dart';
 import 'package:nortegol_app/views/utils/custom-page-router.dart';
 import 'package:nortegol_app/views/utils/services/auth_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MisEstadisticasView extends StatelessWidget {
   const MisEstadisticasView({super.key});
   @override
   Widget build(BuildContext context) =>
-      const Center(child: Text('Mis estadísticas'));
+      Center(child: Text(AppLocalizations.of(context)!.myStats));
 }
 
 class DashboardView extends StatefulWidget {
@@ -56,16 +57,16 @@ class _DashboardViewState extends State<DashboardView> {
   List<BottomNavItem> get _navItems {
     if (widget.sesion.esStaff) {
       return [
-        BottomNavItem(icon: Icons.home_rounded,          label: 'Inicio'),
-        BottomNavItem(icon: Icons.shield_rounded,        label: 'Clubes'),
-        BottomNavItem(icon: Icons.sports_soccer_rounded, label: 'Partidos'),
-        BottomNavItem(icon: Icons.groups_rounded,        label: 'Equipos'),
-        BottomNavItem(icon: Icons.person_rounded,        label: 'Jugadores'),
+        BottomNavItem(icon: Icons.home_rounded,          label: AppLocalizations.of(context)!.home),
+        BottomNavItem(icon: Icons.shield_rounded,        label: AppLocalizations.of(context)!.clubs),
+        BottomNavItem(icon: Icons.sports_soccer_rounded, label: AppLocalizations.of(context)!.matches),
+        BottomNavItem(icon: Icons.groups_rounded,        label: AppLocalizations.of(context)!.teams),
+        BottomNavItem(icon: Icons.person_rounded,        label: AppLocalizations.of(context)!.players),
       ];
     }
     return [
-      BottomNavItem(icon: Icons.sports_soccer_rounded, label: 'Partidos'),
-      BottomNavItem(icon: Icons.bar_chart_rounded,     label: 'Mis stats'),
+      BottomNavItem(icon: Icons.sports_soccer_rounded, label: AppLocalizations.of(context)!.matches),
+      BottomNavItem(icon: Icons.bar_chart_rounded,     label: AppLocalizations.of(context)!.myStats),
     ];
   }
 

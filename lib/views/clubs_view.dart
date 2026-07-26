@@ -43,20 +43,20 @@ class _ClubsViewState extends State<ClubsView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Eliminar club'),
+        title: Text(AppLocalizations.of(context)!.deleteClub),
         content: Text(
-          '¿Seguro que quieres eliminar "$nombre"?\n\n'
-              'Esta acción también eliminará todos sus equipos.',
+          '${AppLocalizations.of(context)!.areYouSureDelete} "$nombre"?\n\n'
+              '${AppLocalizations.of(context)!.thisActionWillDelete}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
-              'Eliminar',
+              AppLocalizations.of(context)!.delete,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.error,
                 fontWeight: FontWeight.w600,
@@ -75,7 +75,7 @@ class _ClubsViewState extends State<ClubsView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error al eliminar: ${e.toString()}'),
+        content: Text('${AppLocalizations.of(context)!.errorOnDeletion}: ${e.toString()}'),
         backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -134,13 +134,13 @@ class _ClubsViewState extends State<ClubsView> {
                             size: 48,
                             color: Theme.of(context).colorScheme.error),
                         VerticalSpacing(12),
-                        Text('Error al cargar clubes.',
+                        Text(AppLocalizations.of(context)!.errorLoadingClubs,
                             style: TextStyle(
                                 color: Theme.of(context).colorScheme.error)),
                         VerticalSpacing(8),
                         TextButton(
                           onPressed: _cargarClubes,
-                          child: const Text('Reintentar'),
+                          child: Text(AppLocalizations.of(context)!.retry),
                         ),
                       ],
                     ),
@@ -162,7 +162,7 @@ class _ClubsViewState extends State<ClubsView> {
                                 .withOpacity(0.3)),
                         VerticalSpacing(12),
                         Text(
-                          'Aún no hay clubes registrados.',
+                          AppLocalizations.of(context)!.noClubs,
                           style: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme

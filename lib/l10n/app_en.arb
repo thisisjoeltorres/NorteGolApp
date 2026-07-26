@@ -147,5 +147,14 @@
   "modifyClubData": "Modify club details.",
   "registerNewClub": "Register a new club on the platform.",
   "clubNameMandatory": "Club name is required",
-  "clubNameAtLeast": "Name must be at least 3 characters long"
+  "clubNameAtLeast": "Name must be at least 3 characters long",
+  "deleteClub": "Delete club",
+  "areYouSureDelete": "Are you sure you want to delete",
+  "thisActionWillDelete": "This action will also delete all its teams.",
+  "errorOnDeletion": "Error deleting",
+  "errorLoadingClubs": "Error loading clubs.",
+  "retry": "Retry",
+  "noClubs": "No clubs registered yet.",
+  "home": "Home",
+  "matches": "Matches"
 }

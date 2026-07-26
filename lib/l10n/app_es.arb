@@ -147,5 +147,14 @@
   "modifyClubData": "Modifica los datos del club.",
   "registerNewClub": "Registra un nuevo club en la plataforma.",
   "clubNameMandatory": "El nombre del club es obligatorio",
-  "clubNameAtLeast": "El nombre debe tener al menos 3 caracteres"
+  "clubNameAtLeast": "El nombre debe tener al menos 3 caracteres",
+  "deleteClub": "Eliminar club",
+  "areYouSureDelete": "¿Seguro que quieres eliminar",
+  "thisActionWillDelete": "Esta acción también eliminará todos sus equipos.",
+  "errorOnDeletion": "Error al eliminar",
+  "errorLoadingClubs": "Error al cargar clubes.",
+  "retry": "Reintentar",
+  "noClubs": "Aún no hay clubes registrados.",
+  "home": "Inicio",
+  "matches": "Partidos"
 }
