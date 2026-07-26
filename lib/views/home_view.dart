@@ -130,7 +130,7 @@ class _HomeViewState extends State<HomeView> {
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 16),
                                   child: Text(
-                                    'Error al cargar partidos.',
+                                    AppLocalizations.of(context)!.errorLoadingMatches,
                                     style: TextStyle(
                                         color: Theme.of(context)
                                             .colorScheme
@@ -147,7 +147,7 @@ class _HomeViewState extends State<HomeView> {
                                       vertical: 32),
                                   child: Center(
                                     child: Text(
-                                      'No hay partidos recientes.',
+                                      AppLocalizations.of(context)!.noRecentMatches,
                                       style: TextStyle(
                                         color: Theme.of(context)
                                             .colorScheme

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/components/team_item.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/services/match_service.dart';
@@ -179,11 +180,11 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Registrar ${_labelEvento(tipoEvento)}',
+                        Text('${AppLocalizations.of(context)!.register} ${_labelEvento(tipoEvento)}',
                             style: const TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold)),
-                        const Text(
-                          'Selecciona el jugador que realizó la acción',
+                        Text(
+                          AppLocalizations.of(context)!.selectPlayer,
                           style: TextStyle(fontSize: 13, color: Colors.black54),
                         ),
                       ],
@@ -239,7 +240,7 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                 TextField(
                   onChanged: (v) => setModal(() => busqueda = v),
                   decoration: InputDecoration(
-                    hintText: 'Buscar por nombre o dorsal...',
+                    hintText: AppLocalizations.of(context)!.searchByName,
                     prefixIcon:
                     const Icon(Icons.search, color: Colors.black54),
                     filled: true,
@@ -261,8 +262,8 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                 // Lista de jugadores
                 Expanded(
                   child: lista.isEmpty
-                      ? const Center(
-                      child: Text('No se encontraron jugadores.',
+                      ? Center(
+                      child: Text(AppLocalizations.of(context)!.noPlayersFound,
                           style: TextStyle(color: Colors.black45)))
                       : ListView.builder(
                     itemCount: lista.length,
@@ -356,7 +357,7 @@ class _LiveMatchViewState extends State<LiveMatchView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error: ${e.toString()}'),
+        content: Text('${AppLocalizations.of(context)!.error}: ${e.toString()}'),
         backgroundColor: Theme.of(context).colorScheme.error,
       ));
     }
@@ -369,8 +370,8 @@ class _LiveMatchViewState extends State<LiveMatchView> {
     // usando el primer miembro del equipo local como placeholder de equipo
     // NOTA ESCALABILIDAD: cuando se soporte equipo externo como entidad,
     // este caso se maneja con un equipo fantasma registrado en la BD.
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Gol del equipo visitante registrado.'),
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(AppLocalizations.of(context)!.visitTeamGoalRegistered),
       duration: Duration(seconds: 2),
     ));
   }
@@ -380,20 +381,20 @@ class _LiveMatchViewState extends State<LiveMatchView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Finalizar partido'),
+        title: Text(AppLocalizations.of(context)!.finishMatch),
         content: Text(
-          '¿Confirmas el resultado final?\n\n'
+          '${AppLocalizations.of(context)!.confirmFinalResult}\n\n'
               '$_nombreLocal $_marcadorLocal — $_marcadorVisitante $_nombreVisitante',
           style: const TextStyle(fontSize: 15),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Finalizar',
+            child: Text(AppLocalizations.of(context)!.finish,
                 style: TextStyle(
                     color: Theme.of(ctx).colorScheme.primary,
                     fontWeight: FontWeight.w600)),
@@ -426,19 +427,19 @@ class _LiveMatchViewState extends State<LiveMatchView> {
   }
 
   String _labelEvento(String tipo) => switch (tipo) {
-    'gol'              => '⚽ Gol',
-    'asistencia'       => '👟 Asistencia',
-    'tarjeta_amarilla' => '🟨 Tarjeta amarilla',
-    'tarjeta_roja'     => '🟥 Tarjeta roja',
+    'gol'              => '⚽ ${AppLocalizations.of(context)!.goal}',
+    'asistencia'       => '👟 ${AppLocalizations.of(context)!.assist}',
+    'tarjeta_amarilla' => '🟨 ${AppLocalizations.of(context)!.yellowCard}',
+    'tarjeta_roja'     => '🟥 ${AppLocalizations.of(context)!.redCard}',
     _                  => tipo,
   };
 
   String _labelPosicion(String? p) => switch (p) {
-    'portero'       => 'Portero',
-    'defensa'       => 'Defensa',
-    'mediocampista' => 'Mediocampista',
-    'delantero'     => 'Delantero',
-    _               => 'Sin posición',
+    'portero'       => AppLocalizations.of(context)!.goalkeeper,
+    'defensa'       => AppLocalizations.of(context)!.defender,
+    'mediocampista' => AppLocalizations.of(context)!.midfielder,
+    'delantero'     => AppLocalizations.of(context)!.forward,
+    _               => AppLocalizations.of(context)!.noPosition,
   };
 
   @override
@@ -519,26 +520,26 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                     },
                     onDoubleTap: () => _mostrarSelectorJugador('tarjeta_amarilla'),
                     onLongPress: () => _mostrarSelectorJugador('tarjeta_roja'),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(20),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           _GestureHint(
                             icon: Icons.keyboard_arrow_up,
-                            text: 'Deslizar arriba → GOL',
+                            text: '${AppLocalizations.of(context)!.swipeUp} → ${AppLocalizations.of(context)!.goal.toUpperCase()}',
                           ),
                           _GestureHint(
                             icon: Icons.touch_app_outlined,
-                            text: 'Doble toque → TARJETA AMARILLA',
+                            text: '${AppLocalizations.of(context)!.doubleTouch} → ${AppLocalizations.of(context)!.yellowCard.toUpperCase()}',
                           ),
                           _GestureHint(
                             icon: Icons.timer_outlined,
-                            text: 'Mantener → TARJETA ROJA',
+                            text: '${AppLocalizations.of(context)!.hold} → ${AppLocalizations.of(context)!.redCard.toUpperCase()}',
                           ),
                           _GestureHint(
                             icon: Icons.keyboard_arrow_down,
-                            text: 'Deslizar abajo → ASISTENCIA',
+                            text: '${AppLocalizations.of(context)!.swipeDown} → ${AppLocalizations.of(context)!.assist.toUpperCase()}',
                             iconBelow: true,
                           ),
                         ],
@@ -554,11 +555,11 @@ class _LiveMatchViewState extends State<LiveMatchView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Eventos recientes',
+                  Text(AppLocalizations.of(context)!.recentEvents,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.w600)),
                   if (_eventos.isNotEmpty)
-                    Text('${_eventos.length} evento${_eventos.length != 1 ? 's' : ''}',
+                    Text('${_eventos.length} ${AppLocalizations.of(context)!.event.toLowerCase()}${_eventos.length != 1 ? 's' : ''}',
                         style: TextStyle(
                             fontSize: 13,
                             color: Theme.of(context)
@@ -572,8 +573,8 @@ class _LiveMatchViewState extends State<LiveMatchView> {
 
               Expanded(
                 child: _eventos.isEmpty
-                    ? const Center(
-                    child: Text('No hay eventos registrados aún.',
+                    ? Center(
+                    child: Text(AppLocalizations.of(context)!.noRecentEventsYet,
                         style: TextStyle(
                             color: Colors.black38,
                             fontStyle: FontStyle.italic)))
