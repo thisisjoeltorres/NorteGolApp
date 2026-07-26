@@ -183,5 +183,18 @@
   "hold": "Mantener",
   "recentEvents": "Eventos recientes",
   "event": "Evento",
-  "noRecentEventsYet": "No hay eventos registrados aún."
+  "noRecentEventsYet": "No hay eventos registrados aún.",
+  "documentRequired": "El documento de identidad es requerido",
+  "enterValidDocument": "Ingresa un documento válido",
+  "documentOnlyNumbers": "El documento solo debe contener números",
+  "passwordRequired": "La contraseña es requerida",
+  "passwordAtLeast": "La contraseña debe tener al menos 6 caracteres",
+  "errorTryAgain": "Ocurrió un error inesperado. Intenta de nuevo.",
+  "didNotFindUser": "No encontramos un usuario con ese documento.",
+  "invalidPassword": "Contraseña incorrecta. Intenta de nuevo.",
+  "unverifiedEmail": "El correo aún no ha sido confirmado.",
+  "logInErrorCheckData": "Error al iniciar sesión. Verifica tus datos.",
+  "logInInfo": "Inicia sesión para acceder a tus estadísticas y partidos recientes.",
+  "identityDocument": "Documento de identidad",
+  "logIn": "Iniciar sesión"
 }

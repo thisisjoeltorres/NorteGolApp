@@ -7,6 +7,7 @@ import 'package:nortegol_app/views/utils/custom-page-router.dart';
 import 'package:nortegol_app/views/utils/services/auth_service.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -41,23 +42,23 @@ class _LoginViewState extends State<LoginView> {
   // Validadores
   String? _validateDocument(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'El documento de identidad es requerido';
+      return AppLocalizations.of(context)!.documentRequired;
     }
     if (value.trim().length < 6) {
-      return 'Ingresa un documento válido';
+      return AppLocalizations.of(context)!.enterValidDocument;
     }
     if (!RegExp(r'^\d+$').hasMatch(value.trim())) {
-      return 'El documento solo debe contener números';
+      return AppLocalizations.of(context)!.documentOnlyNumbers;
     }
     return null;
   }
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'La contraseña es requerida';
+      return AppLocalizations.of(context)!.passwordRequired;
     }
     if (value.length < 6) {
-      return 'La contraseña debe tener al menos 6 caracteres';
+      return AppLocalizations.of(context)!.passwordAtLeast;
     }
     return null;
   }
@@ -79,7 +80,7 @@ class _LoginViewState extends State<LoginView> {
     } on AuthException catch (e) {
       _mostrarError(_mensajeDeError(e.message));
     } catch (e) {
-      _mostrarError('Ocurrió un error inesperado. Intenta de nuevo.');
+      _mostrarError(AppLocalizations.of(context)!.errorTryAgain);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -103,15 +104,15 @@ class _LoginViewState extends State<LoginView> {
   // Errores
   String _mensajeDeError(String raw) {
     if (raw.contains('No existe un usuario')) {
-      return 'No encontramos un usuario con ese documento.';
+      return AppLocalizations.of(context)!.didNotFindUser;
     }
     if (raw.contains('Invalid login credentials')) {
-      return 'Contraseña incorrecta. Intenta de nuevo.';
+      return AppLocalizations.of(context)!.invalidPassword;
     }
     if (raw.contains('Email not confirmed')) {
-      return 'El correo aún no ha sido confirmado.';
+      return AppLocalizations.of(context)!.unverifiedEmail;
     }
-    return 'Error al iniciar sesión. Verifica tus datos.';
+    return AppLocalizations.of(context)!.logInErrorCheckData;
   }
 
   void _mostrarError(String mensaje) {
@@ -153,8 +154,8 @@ class _LoginViewState extends State<LoginView> {
                           height: 48,
                         ),
                         VerticalSpacing(16.0),
-                        const Text(
-                          'Inicia sesión para acceder a tus estadísticas y partidos recientes.',
+                        Text(
+                          AppLocalizations.of(context)!.logInInfo,
                           style: TextStyle(
                             fontSize: 14.0,
                             color: Color(0xFF606064),
@@ -171,8 +172,8 @@ class _LoginViewState extends State<LoginView> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Documento de identidad',
+                      Text(
+                        AppLocalizations.of(context)!.identityDocument,
                         style: TextStyle(
                           fontSize: 13.0,
                           fontWeight: FontWeight.w500,
@@ -202,8 +203,8 @@ class _LoginViewState extends State<LoginView> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Contraseña',
+                      Text(
+                        AppLocalizations.of(context)!.password,
                         style: TextStyle(
                           fontSize: 13.0,
                           fontWeight: FontWeight.w500,
@@ -243,7 +244,7 @@ class _LoginViewState extends State<LoginView> {
                   // Botón
                   PrimaryButton(
                     hasPadding:      false,
-                    buttonText:      'Iniciar sesión',
+                    buttonText:      AppLocalizations.of(context)!.logIn,
                     isLoading:       _isLoading,
                     onButtonPressed: _handleLogin,
                     isButtonEnabled: !_isLoading &&

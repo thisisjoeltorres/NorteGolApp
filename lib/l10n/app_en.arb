@@ -183,5 +183,18 @@
   "hold": "Hold",
   "recentEvents": "Recent events",
   "event": "Event",
-  "noRecentEventsYet": "No events recorded yet."
+  "noRecentEventsYet": "No events recorded yet.",
+  "documentRequired": "Identity document is required",
+  "enterValidDocument": "Enter a valid document",
+  "documentOnlyNumbers": "Document must only contain numbers",
+  "passwordRequired": "Password is required",
+  "passwordAtLeast": "Password must be at least 6 characters long",
+  "errorTryAgain": "An unexpected error occurred. Please try again.",
+  "didNotFindUser": "We couldn't find a user with that ID document.",
+  "invalidPassword": "Incorrect password. Please try again.",
+  "unverifiedEmail": "Email has not been verified yet.",
+  "logInErrorCheckData": "Login error. Please check your credentials.",
+  "logInInfo": "Log in to access your statistics and recent matches.",
+  "identityDocument": "Identity document",
+  "logIn": "Log in"
 }
