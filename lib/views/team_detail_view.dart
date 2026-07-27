@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/services/team_service.dart';
-import 'package:nortegol_app/l10n/app_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class TeamDetailView extends StatefulWidget {
   final Map<String, dynamic> equipo;
