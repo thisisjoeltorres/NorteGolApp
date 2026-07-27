@@ -1,5 +1,3 @@
-// lib/views/components/match_card.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/enums/enums.dart';
@@ -111,8 +109,8 @@ class MatchCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 5),
-                        const Text(
-                          'EN VIVO',
+                        Text(
+                          AppLocalizations.of(context)!.live.toUpperCase(),
                           style: TextStyle(
                             fontSize: 11.0,
                             color: Color(0xFF287D00),

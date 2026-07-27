@@ -82,7 +82,7 @@ class ClubCard extends StatelessWidget {
                             const Icon(Icons.edit_outlined,
                                 size: 20, color: Colors.black87),
                             HorizontalSpacing(8.0),
-                            const Text('Editar club'),
+                            Text(AppLocalizations.of(context)!.editClub),
                           ],
                         ),
                       ),
@@ -95,7 +95,7 @@ class ClubCard extends StatelessWidget {
                                 color: Theme.of(context).colorScheme.error),
                             HorizontalSpacing(8.0),
                             Text(
-                              'Eliminar club',
+                              AppLocalizations.of(context)!.deleteClub,
                               style: TextStyle(
                                   color: Theme.of(context).colorScheme.error),
                             ),

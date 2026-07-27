@@ -278,5 +278,6 @@
   "playersWillBe": "The team's players will be left without an assigned team.",
   "errorLoadingTeams": "Error loading teams.",
   "noRegisteredTeams": "No teams registered yet.",
-  "noClub": "No club"
+  "noClub": "No club",
+  "live": "Live"
 }

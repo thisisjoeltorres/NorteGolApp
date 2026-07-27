@@ -278,5 +278,6 @@
   "playersWillBe": "Los jugadores del equipo quedarán sin equipo asignado.",
   "errorLoadingTeams": "Error al cargar equipos.",
   "noRegisteredTeams": "Aún no hay equipos registrados.",
-  "noClub": "Sin club"
+  "noClub": "Sin club",
+  "live": "En vivo"
 }

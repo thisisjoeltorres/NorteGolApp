@@ -1,5 +1,3 @@
-// lib/views/components/team_item.dart
-
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 
