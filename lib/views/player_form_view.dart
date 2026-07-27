@@ -104,8 +104,8 @@ class _PlayerFormViewState extends State<PlayerFormView> {
           campos:    _buildCampos(),
         );
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Jugador actualizado.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!.playerUpdated),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
         ));
@@ -157,7 +157,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error: ${e.toString()}'),
+        content: Text('${AppLocalizations.of(context)!.error}: ${e.toString()}'),
         backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -209,7 +209,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          isEditing ? 'Editar jugador' : 'Nuevo jugador',
+          isEditing ? AppLocalizations.of(context)!.editPlayer : AppLocalizations.of(context)!.newPlayer,
           style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
@@ -221,32 +221,32 @@ class _PlayerFormViewState extends State<PlayerFormView> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
             children: [
 
-              _SectionHeader(title: 'Datos básicos'),
+              _SectionHeader(title: AppLocalizations.of(context)!.basicData),
               VerticalSpacing(12),
               _Field(
-                label: 'Número de documento *',
+                label: '${AppLocalizations.of(context)!.documentNumber} *',
                 hint:  'Ej: 1234567890',
                 ctrl:  _documentoCtrl,
                 enabled: !isEditing,
                 inputType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'El documento es requerido';
-                  if (v.trim().length < 3) return 'Documento inválido';
+                  if (v == null || v.trim().isEmpty) return AppLocalizations.of(context)!.documentIsRequired;
+                  if (v.trim().length < 3) return AppLocalizations.of(context)!.invalidDocument;
                   return null;
                 },
               ),
               VerticalSpacing(12),
               _Field(
-                label: 'Nombre completo *',
+                label: '${AppLocalizations.of(context)!.fullName} *',
                 hint:  'Ej: Juan David Pérez',
                 ctrl:  _nombreCtrl,
                 inputType: TextInputType.name,
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'El nombre es requerido' : null,
+                validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context)!.nameIsRequired : null,
               ),
               VerticalSpacing(12),
               _Field(
-                label: 'Número de dorsal',
+                label: AppLocalizations.of(context)!.playerNumber,
                 hint:  'Ej: 10',
                 ctrl:  _dorsalCtrl,
                 inputType: TextInputType.number,
@@ -256,13 +256,13 @@ class _PlayerFormViewState extends State<PlayerFormView> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Posición',
+                  Text(AppLocalizations.of(context)!.position,
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                   VerticalSpacing(6),
                   DropdownButtonFormField<String>(
                     value: _posicionSeleccionada,
-                    decoration: const InputDecoration(
-                      hintText: 'Selecciona una posición',
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context)!.selectPosition,
                       hintStyle: TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
                     ),
                     items: _posiciones.map((p) => DropdownMenuItem(
@@ -275,69 +275,69 @@ class _PlayerFormViewState extends State<PlayerFormView> {
               ),
 
               VerticalSpacing(24),
-              _SectionHeader(title: 'Datos biométricos'),
-              _SectionSubtitle(text: 'Todos los campos son opcionales. Se pueden completar después.'),
+              _SectionHeader(title: AppLocalizations.of(context)!.biometricData),
+              _SectionSubtitle(text: AppLocalizations.of(context)!.allFieldsOptional),
               VerticalSpacing(12),
 
               Row(children: [
-                Expanded(child: _Field(label: 'Masa corporal (kg)', hint: 'Ej: 68.5', ctrl: _masaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.bodyMass} (kg)', hint: 'Ej: 68.5', ctrl: _masaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'Talla (cm)', hint: 'Ej: 175', ctrl: _tallaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.size} (cm)', hint: 'Ej: 175', ctrl: _tallaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
-                Expanded(child: _Field(label: 'Edad', hint: 'Ej: 16', ctrl: _edadCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
+                Expanded(child: _Field(label: AppLocalizations.of(context)!.age, hint: 'Ej: 16', ctrl: _edadCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'FC reposo (lpm)', hint: 'Ej: 65', ctrl: _fcReposoCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.restingHeartRate} (lpm)', hint: 'Ej: 65', ctrl: _fcReposoCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
               ]),
               VerticalSpacing(12),
               Row(children: [
-                Expanded(child: _Field(label: 'Presión arterial', hint: 'Ej: 120/80', ctrl: _presionCtrl)),
+                Expanded(child: _Field(label: AppLocalizations.of(context)!.bloodPressure, hint: 'Ej: 120/80', ctrl: _presionCtrl)),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'Saturación O₂ (%)', hint: 'Ej: 98.0', ctrl: _saturacionCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.oxygenSaturation} O₂ (%)', hint: 'Ej: 98.0', ctrl: _saturacionCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
-                Expanded(child: _Field(label: '% Grasa corporal', hint: 'Ej: 15.2', ctrl: _grasaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '% ${AppLocalizations.of(context)!.bodyFat}', hint: 'Ej: 15.2', ctrl: _grasaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'Índice cintura-cadera', hint: 'Ej: 0.85', ctrl: _cinturaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: AppLocalizations.of(context)!.waistToHipIndex, hint: 'Ej: 0.85', ctrl: _cinturaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
-                Expanded(child: _Field(label: 'Fuerza presil der. (kg)', hint: 'Ej: 42.0', ctrl: _fuerzaDerCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.rightHandgrip} (kg)', hint: 'Ej: 42.0', ctrl: _fuerzaDerCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'Fuerza presil izq. (kg)', hint: 'Ej: 39.5', ctrl: _fuerzaIzqCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.leftHandgrip} (kg)', hint: 'Ej: 39.5', ctrl: _fuerzaIzqCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
-              _Field(label: 'Flexibilidad sit & reach (cm)', hint: 'Ej: 12.0', ctrl: _flexCtrl, inputType: const TextInputType.numberWithOptions(decimal: true)),
+              _Field(label: '${AppLocalizations.of(context)!.sitReachFlexibility} (cm)', hint: 'Ej: 12.0', ctrl: _flexCtrl, inputType: const TextInputType.numberWithOptions(decimal: true)),
 
               VerticalSpacing(24),
-              _SectionHeader(title: 'Test cicloergómetro / VO₂'),
-              _SectionSubtitle(text: 'Datos obtenidos durante la prueba de esfuerzo.'),
+              _SectionHeader(title: '${AppLocalizations.of(context)!.cycleErgometerTest} / VO₂'),
+              _SectionSubtitle(text: AppLocalizations.of(context)!.effortTestData),
               VerticalSpacing(12),
 
               Row(children: [
-                Expanded(child: _Field(label: 'Vatios movidos (W)', hint: 'Ej: 180', ctrl: _vatiosCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.wattsProduced} (W)', hint: 'Ej: 180', ctrl: _vatiosCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'FC durante test (lpm)', hint: 'Ej: 155', ctrl: _fcTestCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.testHeartRate} (lpm)', hint: 'Ej: 155', ctrl: _fcTestCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
               ]),
               VerticalSpacing(12),
               Row(children: [
-                Expanded(child: _Field(label: '% FC durante test', hint: 'Ej: 82.5', ctrl: _pctFcCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '% ${AppLocalizations.of(context)!.testHeartRate}', hint: 'Ej: 82.5', ctrl: _pctFcCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'VO₂ máximo (ml/kg/min)', hint: 'Ej: 52.3', ctrl: _vo2Ctrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '${AppLocalizations.of(context)!.vo2Max} (ml/kg/min)', hint: 'Ej: 52.3', ctrl: _vo2Ctrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
-                Expanded(child: _Field(label: 'MET esfuerzo', hint: 'Ej: 8.5', ctrl: _metCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: AppLocalizations.of(context)!.mets, hint: 'Ej: 8.5', ctrl: _metCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: 'Clasificación esfuerzo', hint: 'Ej: Bueno', ctrl: _clasificacionCtrl)),
+                Expanded(child: _Field(label: AppLocalizations.of(context)!.effortRating, hint: 'Ej: Bueno', ctrl: _clasificacionCtrl)),
               ]),
               VerticalSpacing(12),
               Row(children: [
-                Expanded(child: _Field(label: 'Recuperación FC post-esfuerzo', hint: 'Ej: 28.0', ctrl: _recuperacionFcCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: AppLocalizations.of(context)!.recoveryHeartRate, hint: 'Ej: 28.0', ctrl: _recuperacionFcCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
                 const SizedBox(width: 12),
-                Expanded(child: _Field(label: '% Recuperación', hint: 'Ej: 72.0', ctrl: _pctRecuperacionCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
+                Expanded(child: _Field(label: '% ${AppLocalizations.of(context)!.recovery}', hint: 'Ej: 72.0', ctrl: _pctRecuperacionCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
 
               VerticalSpacing(32),
@@ -360,10 +360,10 @@ class _PlayerFormViewState extends State<PlayerFormView> {
   }
 
   String _labelPosicion(String p) => switch (p) {
-    'portero'       => 'Portero',
-    'defensa'       => 'Defensa',
-    'mediocampista' => 'Mediocampista',
-    'delantero'     => 'Delantero',
+    'portero'       => AppLocalizations.of(context)!.goalkeeper,
+    'defensa'       => AppLocalizations.of(context)!.defender,
+    'mediocampista' => AppLocalizations.of(context)!.midfielder,
+    'delantero'     => AppLocalizations.of(context)!.forward,
     _               => p,
   };
 }
