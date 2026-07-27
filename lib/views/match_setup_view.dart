@@ -67,19 +67,19 @@ class _MatchSetupViewState extends State<MatchSetupView> {
   Future<void> _handleIniciar() async {
     // Validaciones
     if (_idEquipoLocal == null) {
-      _snackError('Selecciona el equipo local.');
+      _snackError('${AppLocalizations.of(context)!.selectLocalTeam}.');
       return;
     }
     if (!_rivalExterno && _idEquipoVisitante == null) {
-      _snackError('Selecciona el equipo visitante.');
+      _snackError('${AppLocalizations.of(context)!.selectVisitTeam}.');
       return;
     }
     if (!_rivalExterno && _idEquipoVisitante == _idEquipoLocal) {
-      _snackError('El equipo local y visitante no pueden ser el mismo.');
+      _snackError(AppLocalizations.of(context)!.localCannotBe);
       return;
     }
     if (_rivalExterno && _nombreRivalCtrl.text.trim().isEmpty) {
-      _snackError('Ingresa el nombre del equipo rival.');
+      _snackError(AppLocalizations.of(context)!.enterRivalName);
       return;
     }
 
@@ -103,7 +103,7 @@ class _MatchSetupViewState extends State<MatchSetupView> {
         CustomPageRoute(LiveMatchView(partido: partido)),
       );
     } catch (e) {
-      _snackError('Error al iniciar el partido: ${e.toString()}');
+      _snackError('${AppLocalizations.of(context)!.errorStartingMatch}: ${e.toString()}');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -132,8 +132,8 @@ class _MatchSetupViewState extends State<MatchSetupView> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Nuevo partido',
+        title: Text(
+          AppLocalizations.of(context)!.newMatch,
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -146,19 +146,19 @@ class _MatchSetupViewState extends State<MatchSetupView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              const Text('Configura el partido antes de iniciarlo.',
+              Text(AppLocalizations.of(context)!.configBeforeStart,
                   style: TextStyle(fontSize: 15, color: Color(0xFF606064))),
 
               VerticalSpacing(32),
 
               // Equipo local
-              const Text('Equipo local *',
+              Text('${AppLocalizations.of(context)!.localTeam} *',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
               VerticalSpacing(6),
               DropdownButtonFormField<int>(
                 value: _idEquipoLocal,
-                decoration: const InputDecoration(
-                  hintText: 'Selecciona el equipo local',
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.selectLocalTeam,
                   hintStyle: TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
                 ),
                 items: _equipos.map((e) => DropdownMenuItem<int>(
@@ -174,7 +174,7 @@ class _MatchSetupViewState extends State<MatchSetupView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Equipo visitante *',
+                  Text('${AppLocalizations.of(context)!.visitTeam} *',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                   Row(
                     children: [
@@ -209,8 +209,8 @@ class _MatchSetupViewState extends State<MatchSetupView> {
               if (!_rivalExterno)
                 DropdownButtonFormField<int>(
                   value: _idEquipoVisitante,
-                  decoration: const InputDecoration(
-                    hintText: 'Selecciona el equipo visitante',
+                  decoration: InputDecoration(
+                    hintText: AppLocalizations.of(context)!.selectVisitTeam,
                     hintStyle: TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
                   ),
                   items: _equipos
@@ -317,7 +317,7 @@ class _MatchSetupViewState extends State<MatchSetupView> {
 
               // Botón iniciar
               PrimaryButton(
-                buttonText: _isLoading ? 'Iniciando...' : 'Iniciar partido',
+                buttonText: _isLoading ? AppLocalizations.of(context)!.starting : AppLocalizations.of(context)!.startMatch,
                 onButtonPressed: () {
                   if (!_isLoading) _handleIniciar();
                 },

@@ -196,5 +196,18 @@
   "logInErrorCheckData": "Login error. Please check your credentials.",
   "logInInfo": "Log in to access your statistics and recent matches.",
   "identityDocument": "Identity document",
-  "logIn": "Log in"
+  "logIn": "Log in",
+  "selectLocalTeam": "Select the home team",
+  "selectVisitTeam": "Select the away team",
+  "localCannotBe": "The home and away teams cannot be the same.",
+  "enterRivalName": "Enter the rival team's name.",
+  "errorStartingMatch": "Error starting the match",
+  "configBeforeStart": "Set up the match before starting.",
+  "localTeam": "Home team",
+  "visitTeam": "Away team",
+  "starting": "Starting",
+  "startMatch": "Start match",
+  "historyAndMatches": "History and ongoing matches.",
+  "noRegisteredMatches": "No matches registered yet.",
+  "createFirstMatch": "Create the first match"
 }

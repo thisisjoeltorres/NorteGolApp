@@ -59,12 +59,12 @@ class _MatchesViewState extends State<MatchesView> {
         children: [
           // Encabezado
           Text(
-            'Partidos',
+            AppLocalizations.of(context)!.matches,
             style: Theme.of(context).textTheme.displayMedium,
           ),
           VerticalSpacing(4),
           Text(
-            'Historial y partidos en curso.',
+            AppLocalizations.of(context)!.historyAndMatches,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           VerticalSpacing(16),
@@ -102,13 +102,13 @@ class _MatchesViewState extends State<MatchesView> {
                             size: 48,
                             color: Theme.of(context).colorScheme.error),
                         VerticalSpacing(12),
-                        Text('Error al cargar partidos.',
+                        Text(AppLocalizations.of(context)!.errorLoadingMatches,
                             style: TextStyle(
                                 color: Theme.of(context).colorScheme.error)),
                         VerticalSpacing(8),
                         TextButton(
                           onPressed: _cargarPartidos,
-                          child: const Text('Reintentar'),
+                          child: Text(AppLocalizations.of(context)!.retry),
                         ),
                       ],
                     ),
@@ -130,7 +130,7 @@ class _MatchesViewState extends State<MatchesView> {
                                 .withOpacity(0.25)),
                         VerticalSpacing(16),
                         Text(
-                          'Aún no hay partidos registrados.',
+                          AppLocalizations.of(context)!.noRegisteredMatches,
                           style: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme
@@ -142,7 +142,7 @@ class _MatchesViewState extends State<MatchesView> {
                           TextButton.icon(
                             onPressed: _abrirSetup,
                             icon: const Icon(Icons.add_rounded),
-                            label: const Text('Crear el primer partido'),
+                            label: Text(AppLocalizations.of(context)!.createFirstMatch),
                           ),
                         ],
                       ],

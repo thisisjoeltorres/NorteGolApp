@@ -196,5 +196,18 @@
   "logInErrorCheckData": "Error al iniciar sesión. Verifica tus datos.",
   "logInInfo": "Inicia sesión para acceder a tus estadísticas y partidos recientes.",
   "identityDocument": "Documento de identidad",
-  "logIn": "Iniciar sesión"
+  "logIn": "Iniciar sesión",
+  "selectLocalTeam": "Selecciona el equipo local",
+  "selectVisitTeam": "Selecciona el equipo visitante",
+  "localCannotBe": "El equipo local y visitante no pueden ser el mismo.",
+  "enterRivalName": "Ingresa el nombre del equipo rival.",
+  "errorStartingMatch": "Error al iniciar el partido",
+  "configBeforeStart": "Configura el partido antes de iniciarlo.",
+  "localTeam": "Equipo local",
+  "visitTeam": "Equipo visitante",
+  "starting": "Iniciando",
+  "startMatch": "Iniciar partido",
+  "historyAndMatches": "Historial y partidos en curso.",
+  "noRegisteredMatches": "Aún no hay partidos registrados.",
+  "createFirstMatch": "Crear el primer partido"
 }
