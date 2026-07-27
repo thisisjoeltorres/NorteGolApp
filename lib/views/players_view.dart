@@ -34,19 +34,19 @@ class _PlayersViewState extends State<PlayersView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Eliminar jugador'),
+        title: Text(AppLocalizations.of(context)!.deletePlayer),
         content: Text(
-          '¿Seguro que quieres eliminar a ${j['nombre']}?\n\n'
-              'Se eliminará su cuenta de acceso a la app.',
+          '${AppLocalizations.of(context)!.youSureDelete} ${j['nombre']}?\n\n'
+              '${AppLocalizations.of(context)!.accountWillBeDeleted}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Eliminar',
+            child: Text(AppLocalizations.of(context)!.delete,
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontWeight: FontWeight.w600)),
@@ -66,7 +66,7 @@ class _PlayersViewState extends State<PlayersView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error al eliminar: ${e.toString()}'),
+        content: Text('${AppLocalizations.of(context)!.errorOnDeletion}: ${e.toString()}'),
         backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
       ));
@@ -83,11 +83,11 @@ class _PlayersViewState extends State<PlayersView> {
   }
 
   String _labelPosicion(String? p) => switch (p) {
-    'portero'       => 'Portero',
-    'defensa'       => 'Defensa',
-    'mediocampista' => 'Mediocampista',
-    'delantero'     => 'Delantero',
-    _               => 'Sin posición',
+    'portero'       => AppLocalizations.of(context)!.goalkeeper,
+    'defensa'       => AppLocalizations.of(context)!.defender,
+    'mediocampista' => AppLocalizations.of(context)!.midfielder,
+    'delantero'     => AppLocalizations.of(context)!.forward,
+    _               => AppLocalizations.of(context)!.noPosition,
   };
 
   @override
@@ -141,13 +141,13 @@ class _PlayersViewState extends State<PlayersView> {
                             size: 48,
                             color: Theme.of(context).colorScheme.error),
                         VerticalSpacing(12),
-                        Text('Error al cargar jugadores.',
+                        Text(AppLocalizations.of(context)!.errorLoadingPlayers,
                             style: TextStyle(
                                 color: Theme.of(context).colorScheme.error)),
                         VerticalSpacing(8),
                         TextButton(
                           onPressed: _cargarJugadores,
-                          child: const Text('Reintentar'),
+                          child: Text(AppLocalizations.of(context)!.retry),
                         ),
                       ],
                     ),
@@ -169,7 +169,7 @@ class _PlayersViewState extends State<PlayersView> {
                                 .withOpacity(0.3)),
                         VerticalSpacing(12),
                         Text(
-                          'Aún no hay jugadores registrados.',
+                          AppLocalizations.of(context)!.noRegisteredPlayers,
                           style: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme
@@ -187,7 +187,7 @@ class _PlayersViewState extends State<PlayersView> {
                   itemBuilder: (context, index) {
                     final j = jugadores[index];
                     final equipo = j['equipos'];
-                    final teamName = equipo?['nombre_equipo'] as String? ?? 'Sin equipo';
+                    final teamName = equipo?['nombre_equipo'] as String? ?? AppLocalizations.of(context)!.noTeam;
 
                     return PlayerCard(
                       onCardTap:    () {},

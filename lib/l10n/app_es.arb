@@ -240,5 +240,11 @@
   "mets": "MET esfuerzo",
   "effortRating": "Clasificación esfuerzo",
   "recoveryHeartRate": "Recuperación FC post-esfuerzo",
-  "recovery": "Recuperación"
+  "recovery": "Recuperación",
+  "deletePlayer": "Eliminar jugador",
+  "errorLoadingPlayers": "Error al cargar jugadores",
+  "noRegisteredPlayers": "Aún no hay jugadores registrados",
+  "noTeam": "Sin equipo",
+  "youSureDelete": "¿Seguro que quieres eliminar a",
+  "accountWillBeDeleted": "Se eliminará su cuenta de acceso a la app."
 }

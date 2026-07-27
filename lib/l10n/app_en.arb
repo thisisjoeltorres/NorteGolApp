@@ -240,5 +240,11 @@
   "mets": "Effort METs",
   "effortRating": "Effort rating",
   "recoveryHeartRate": "Post-effort HR recovery",
-  "recovery": "Recovery"
+  "recovery": "Recovery",
+  "deletePlayer": "Delete player",
+  "errorLoadingPlayers": "Error loading players",
+  "noRegisteredPlayers": "No players registered yet",
+  "noTeam": "No team",
+  "youSureDelete": "Are you sure you want to delete",
+  "accountWillBeDeleted": "Their app access account will be deleted."
 }
