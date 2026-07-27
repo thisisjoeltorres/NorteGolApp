@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/services/team_service.dart';
+import 'package:nortegol_app/l10n/app_localizations.dart';
 
 class TeamDetailView extends StatefulWidget {
   final Map<String, dynamic> equipo;
@@ -35,16 +36,16 @@ class _TeamDetailViewState extends State<TeamDetailView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Quitar del equipo'),
-        content: Text('¿Quitar a $nombre del equipo?\n\nEl jugador quedará disponible para ser asignado a otro equipo.'),
+        title: Text(AppLocalizations.of(context)!.removeFromTeam),
+        content: Text('${AppLocalizations.of(context)!.wantToRemove} $nombre ${AppLocalizations.of(context)!.fromTeam}\n\n${AppLocalizations.of(context)!.playerWillBeAvailable}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Quitar',
+            child: Text(AppLocalizations.of(context)!.remove,
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontWeight: FontWeight.w600)),
@@ -60,7 +61,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
       _cargarJugadores();
     } catch (e) {
       if (!mounted) return;
-      _snackError('Error: ${e.toString()}');
+      _snackError('${AppLocalizations.of(context)!.error}: ${e.toString()}');
     }
   }
 
@@ -72,15 +73,15 @@ class _TeamDetailViewState extends State<TeamDetailView> {
     try {
       disponibles = await _service.listarJugadoresSinEquipo();
     } catch (e) {
-      _snackError('Error al cargar jugadores disponibles.');
+      _snackError(AppLocalizations.of(context)!.errorLoadingPlayers);
       return;
     }
 
     if (!mounted) return;
 
     if (disponibles.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('No hay jugadores disponibles sin equipo asignado.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context)!.noTeamlessPlayers),
         behavior: SnackBarBehavior.floating,
       ));
       return;
@@ -105,7 +106,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
             _cargarJugadores();
           } catch (e) {
             if (!mounted) return;
-            _snackError('Error al agregar: ${e.toString()}');
+            _snackError('${AppLocalizations.of(context)!.errorAdding}: ${e.toString()}');
           }
         },
       ),
@@ -124,11 +125,11 @@ class _TeamDetailViewState extends State<TeamDetailView> {
   }
 
   String _labelPosicion(String? p) => switch (p) {
-    'portero'       => 'Portero',
-    'defensa'       => 'Defensa',
-    'mediocampista' => 'Mediocampista',
-    'delantero'     => 'Delantero',
-    _               => 'Sin posición',
+    'portero'       => AppLocalizations.of(context)!.goalkeeper,
+    'defensa'       => AppLocalizations.of(context)!.defender,
+    'mediocampista' => AppLocalizations.of(context)!.midfielder,
+    'delantero'     => AppLocalizations.of(context)!.forward,
+    _               => AppLocalizations.of(context)!.noPosition,
   };
 
   @override
@@ -177,7 +178,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
               child: TextButton.icon(
                 onPressed: _abrirSelectorJugadores,
                 icon: const Icon(Icons.person_add_rounded, size: 18),
-                label: const Text('Agregar'),
+                label: Text(AppLocalizations.of(context)!.add),
                 style: TextButton.styleFrom(
                   foregroundColor: Theme.of(context).colorScheme.primary,
                 ),
@@ -203,7 +204,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
                     VerticalSpacing(12),
                     TextButton(
                         onPressed: _cargarJugadores,
-                        child: const Text('Reintentar')),
+                        child: Text(AppLocalizations.of(context)!.retry)),
                   ],
                 ),
               );
@@ -223,13 +224,13 @@ class _TeamDetailViewState extends State<TeamDetailView> {
                             .onSurface
                             .withOpacity(0.25)),
                     VerticalSpacing(16),
-                    const Text('Este equipo no tiene jugadores aún.',
+                    Text(AppLocalizations.of(context)!.noPlayersYetOnTeam,
                         style: TextStyle(fontSize: 15)),
                     VerticalSpacing(8),
                     TextButton.icon(
                       onPressed: _abrirSelectorJugadores,
                       icon: const Icon(Icons.person_add_rounded),
-                      label: const Text('Agregar jugadores'),
+                      label: Text(AppLocalizations.of(context)!.addPlayers),
                     ),
                   ],
                 ),
@@ -303,7 +304,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
                           j['pk_id_miembro'] as int,
                           j['nombre'] as String,
                         ),
-                        tooltip: 'Quitar del equipo',
+                        tooltip: AppLocalizations.of(context)!.removeFromTeam,
                       ),
                     ],
                   ),
@@ -347,11 +348,11 @@ class _SelectorJugadoresState extends State<_SelectorJugadores> {
   }
 
   String _labelPosicion(String? p) => switch (p) {
-    'portero'       => 'Portero',
-    'defensa'       => 'Defensa',
-    'mediocampista' => 'Mediocampista',
-    'delantero'     => 'Delantero',
-    _               => 'Sin posición',
+    'portero'       => AppLocalizations.of(context)!.goalkeeper,
+    'defensa'       => AppLocalizations.of(context)!.defender,
+    'mediocampista' => AppLocalizations.of(context)!.midfielder,
+    'delantero'     => AppLocalizations.of(context)!.forward,
+    _               => AppLocalizations.of(context)!.noPosition,
   };
 
   @override
@@ -372,11 +373,11 @@ class _SelectorJugadoresState extends State<_SelectorJugadores> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Agregar jugadores',
+                  Text(AppLocalizations.of(context)!.addPlayers,
                       style: TextStyle(
                           fontSize: 20, fontWeight: FontWeight.bold)),
                   Text(
-                    '${widget.disponibles.length} jugador${widget.disponibles.length != 1 ? 'es' : ''} disponible${widget.disponibles.length != 1 ? 's' : ''}',
+                    '${widget.disponibles.length} ${AppLocalizations.of(context)!.player.toLowerCase()}${widget.disponibles.length != 1 ? 'es' : ''} disponible${widget.disponibles.length != 1 ? 's' : ''}',
                     style: const TextStyle(
                         fontSize: 13, color: Colors.black54),
                   ),
@@ -395,7 +396,7 @@ class _SelectorJugadoresState extends State<_SelectorJugadores> {
           TextField(
             onChanged: (v) => setState(() => _busqueda = v),
             decoration: InputDecoration(
-              hintText: 'Buscar por nombre, dorsal o documento...',
+              hintText: AppLocalizations.of(context)!.searchByName,
               prefixIcon: const Icon(Icons.search, color: Colors.black54),
               filled: true,
               fillColor: Colors.grey[100],
@@ -416,8 +417,8 @@ class _SelectorJugadoresState extends State<_SelectorJugadores> {
           // Lista
           Expanded(
             child: _filtrados.isEmpty
-                ? const Center(
-                child: Text('No se encontraron jugadores.',
+                ? Center(
+                child: Text(AppLocalizations.of(context)!.noPlayersFound,
                     style: TextStyle(color: Colors.black45)))
                 : ListView.builder(
               itemCount: _filtrados.length,

@@ -252,5 +252,15 @@
   "logOut": "Log out",
   "youSureLogOut": "Are you sure you want to log out?",
   "myProfile": "My profile",
-  "email": "Email"
+  "email": "Email",
+  "removeFromTeam": "Remove from team",
+  "wantToRemove": "Remove",
+  "fromTeam": "from the team?",
+  "playerWillBeAvailable": "The player will be available to be assigned to another team.",
+  "remove": "Remove",
+  "noTeamlessPlayers": "No available players without an assigned team.",
+  "errorAdding": "Error adding",
+  "add": "Add",
+  "noPlayersYetOnTeam": "This team has no players yet.",
+  "addPlayers": "Add players"
 }

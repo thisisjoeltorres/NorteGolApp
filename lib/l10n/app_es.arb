@@ -252,5 +252,15 @@
   "logOut": "Cerrar sesión",
   "youSureLogOut": "¿Estás seguro de que quieres cerrar sesión?",
   "myProfile": "Mi perfil",
-  "email": "Correo"
+  "email": "Correo",
+  "removeFromTeam": "Quitar del equipo",
+  "wantToRemove": "Quitar a",
+  "fromTeam": "del equipo?",
+  "playerWillBeAvailable": "El jugador quedará disponible para ser asignado a otro equipo.",
+  "remove": "Quitar",
+  "noTeamlessPlayers": "No hay jugadores disponibles sin equipo asignado.",
+  "errorAdding": "Error al agregar",
+  "add": "Agregar",
+  "noPlayersYetOnTeam": "Este equipo no tiene jugadores aún.",
+  "addPlayers": "Agregar jugadores"
 }
