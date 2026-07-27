@@ -59,7 +59,7 @@ class _TeamFormViewState extends State<TeamFormView> {
 
     if (_idClubSeleccionado == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: const Text('Debes seleccionar un club.'),
+        content: Text(AppLocalizations.of(context)!.mustChooseClub),
         backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -86,7 +86,7 @@ class _TeamFormViewState extends State<TeamFormView> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(isEditing ? 'Equipo actualizado.' : 'Equipo creado correctamente.'),
+        content: Text(isEditing ? AppLocalizations.of(context)!.teamUpdated : AppLocalizations.of(context)!.teamCreated),
         backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -97,7 +97,7 @@ class _TeamFormViewState extends State<TeamFormView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error: ${e.toString()}'),
+        content: Text('${AppLocalizations.of(context)!.error}: ${e.toString()}'),
         backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -122,7 +122,7 @@ class _TeamFormViewState extends State<TeamFormView> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          isEditing ? 'Editar equipo' : 'Nuevo equipo',
+          isEditing ? AppLocalizations.of(context)!.editTeam : AppLocalizations.of(context)!.newTeam,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -136,15 +136,15 @@ class _TeamFormViewState extends State<TeamFormView> {
               children: [
                 Text(
                   isEditing
-                      ? 'Modifica los datos del equipo.'
-                      : 'Registra un nuevo equipo en la plataforma.',
+                      ? AppLocalizations.of(context)!.modifyTeamData
+                      : AppLocalizations.of(context)!.registerNewTeam,
                   style: TextStyle(
                     fontSize: 15,
                     color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                   ),
                 ),
                 VerticalSpacing(24),
-                const Text('Nombre del equipo *',
+                Text('${AppLocalizations.of(context)!.teamName} *',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                 VerticalSpacing(6),
                 TextFormField(
@@ -156,13 +156,13 @@ class _TeamFormViewState extends State<TeamFormView> {
                     hintStyle: TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
                   ),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'El nombre es obligatorio';
-                    if (v.trim().length < 2) return 'Nombre demasiado corto';
+                    if (v == null || v.trim().isEmpty) return AppLocalizations.of(context)!.nameIsMandatory;
+                    if (v.trim().length < 2) return AppLocalizations.of(context)!.nameTooShort;
                     return null;
                   },
                 ),
                 VerticalSpacing(20),
-                const Text('Club asociado *',
+                Text('${AppLocalizations.of(context)!.relatedClub} *',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                 VerticalSpacing(6),
 
@@ -185,9 +185,9 @@ class _TeamFormViewState extends State<TeamFormView> {
                       Icon(Icons.warning_amber_rounded,
                           color: Theme.of(context).colorScheme.error),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'No hay clubes registrados. Crea un club primero.',
+                          AppLocalizations.of(context)!.noClubsRegisterOne,
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -196,8 +196,8 @@ class _TeamFormViewState extends State<TeamFormView> {
                 )
                     : DropdownButtonFormField<int>(
                   value: _idClubSeleccionado,
-                  decoration: const InputDecoration(
-                    hintText: 'Selecciona un club',
+                  decoration: InputDecoration(
+                    hintText: AppLocalizations.of(context)!.selectAClub,
                     hintStyle: TextStyle(
                         color: Color(0xFFAAAAAA), fontSize: 14),
                   ),

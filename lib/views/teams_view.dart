@@ -42,20 +42,20 @@ class _TeamsViewState extends State<TeamsView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Eliminar equipo'),
+        title: Text(AppLocalizations.of(context)!.deleteTeam),
         content: Text(
-          '¿Seguro que quieres eliminar "$nombre"?\n\n'
-              'Los jugadores del equipo quedarán sin equipo asignado.',
+          '${AppLocalizations.of(context)!.areYouSureDelete} "$nombre"?\n\n'
+              '${AppLocalizations.of(context)!.playersWillBe}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
-              'Eliminar',
+              AppLocalizations.of(context)!.delete,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.error,
                 fontWeight: FontWeight.w600,
@@ -74,7 +74,7 @@ class _TeamsViewState extends State<TeamsView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error al eliminar: ${e.toString()}'),
+        content: Text('${AppLocalizations.of(context)!.errorOnDeletion}: ${e.toString()}'),
         backgroundColor: Theme.of(context).colorScheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -135,13 +135,13 @@ class _TeamsViewState extends State<TeamsView> {
                             size: 48,
                             color: Theme.of(context).colorScheme.error),
                         VerticalSpacing(12),
-                        Text('Error al cargar equipos.',
+                        Text(AppLocalizations.of(context)!.errorLoadingTeams,
                             style: TextStyle(
                                 color: Theme.of(context).colorScheme.error)),
                         VerticalSpacing(8),
                         TextButton(
                           onPressed: _cargarEquipos,
-                          child: const Text('Reintentar'),
+                          child: Text(AppLocalizations.of(context)!.retry),
                         ),
                       ],
                     ),
@@ -163,7 +163,7 @@ class _TeamsViewState extends State<TeamsView> {
                                 .withOpacity(0.3)),
                         VerticalSpacing(12),
                         Text(
-                          'Aún no hay equipos registrados.',
+                          AppLocalizations.of(context)!.noRegisteredTeams,
                           style: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme
@@ -184,7 +184,7 @@ class _TeamsViewState extends State<TeamsView> {
 
                     return TeamCard(
                       teamName:    e['nombre_equipo'] as String,
-                      clubName:    club?['nombre_club'] as String? ?? 'Sin club',
+                      clubName:    club?['nombre_club'] as String? ?? AppLocalizations.of(context)!.noClub,
                       players:     e['_miembros_count'] as int,
                       onCardTap: () async {
                         final huboCambios = await Navigator.of(context).push<bool>(

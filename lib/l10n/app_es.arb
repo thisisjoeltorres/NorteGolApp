@@ -262,5 +262,21 @@
   "errorAdding": "Error al agregar",
   "add": "Agregar",
   "noPlayersYetOnTeam": "Este equipo no tiene jugadores aún.",
-  "addPlayers": "Agregar jugadores"
+  "addPlayers": "Agregar jugadores",
+  "mustChooseClub": "Debes seleccionar un club.",
+  "teamUpdated": "Equipo actualizado.",
+  "teamCreated": "Equipo creado correctamente.",
+  "editTeam": "Editar equipo",
+  "newTeam": "Nuevo equipo",
+  "modifyTeamData": "Modifica los datos del equipo.",
+  "registerNewTeam": "Registra un nuevo equipo en la plataforma.",
+  "nameIsMandatory": "El nombre es obligatorio",
+  "nameTooShort": "Nombre demasiado corto",
+  "noClubsRegisterOne": "No hay clubes registrados. Crea un club primero.",
+  "selectAClub": "Selecciona un club",
+  "deleteTeam": "Eliminar equipo",
+  "playersWillBe": "Los jugadores del equipo quedarán sin equipo asignado.",
+  "errorLoadingTeams": "Error al cargar equipos.",
+  "noRegisteredTeams": "Aún no hay equipos registrados.",
+  "noClub": "Sin club"
 }
