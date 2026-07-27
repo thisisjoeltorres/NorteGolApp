@@ -246,5 +246,11 @@
   "noRegisteredPlayers": "Aún no hay jugadores registrados",
   "noTeam": "Sin equipo",
   "youSureDelete": "¿Seguro que quieres eliminar a",
-  "accountWillBeDeleted": "Se eliminará su cuenta de acceso a la app."
+  "accountWillBeDeleted": "Se eliminará su cuenta de acceso a la app.",
+  "trainer": "Entrenador",
+  "referee": "Árbitro",
+  "logOut": "Cerrar sesión",
+  "youSureLogOut": "¿Estás seguro de que quieres cerrar sesión?",
+  "myProfile": "Mi perfil",
+  "email": "Correo"
 }

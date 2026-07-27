@@ -3,6 +3,7 @@ import 'package:nortegol_app/views/about_view.dart';
 import 'package:nortegol_app/views/login_view.dart';
 import 'package:nortegol_app/views/utils/custom-page-router.dart';
 import 'package:nortegol_app/views/utils/services/auth_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ProfileView extends StatefulWidget {
   final UsuarioSesion sesion;
@@ -16,9 +17,9 @@ class _ProfileViewState extends State<ProfileView> {
 
   String get _labelRol {
     return switch (widget.sesion.rol) {
-      RolUsuario.entrenador => 'Entrenador',
-      RolUsuario.arbitro    => 'Árbitro',
-      RolUsuario.jugador    => 'Jugador',
+      RolUsuario.entrenador => AppLocalizations.of(context)!.trainer,
+      RolUsuario.arbitro    => AppLocalizations.of(context)!.referee,
+      RolUsuario.jugador    => AppLocalizations.of(context)!.player,
     };
   }
 
@@ -37,19 +38,19 @@ class _ProfileViewState extends State<ProfileView> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        title: const Text('Cerrar sesión'),
-        content: const Text(
-          '¿Estás seguro de que quieres cerrar sesión?',
+        title: Text(AppLocalizations.of(context)!.logOut),
+        content: Text(
+          AppLocalizations.of(context)!.youSureLogOut,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
-              'Cerrar sesión',
+              AppLocalizations.of(context)!.logOut,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.error,
                 fontWeight: FontWeight.w600,
@@ -85,8 +86,8 @@ class _ProfileViewState extends State<ProfileView> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Mi perfil',
+        title: Text(
+          AppLocalizations.of(context)!.myProfile,
           style: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 16
@@ -172,13 +173,13 @@ class _ProfileViewState extends State<ProfileView> {
                   children: [
                     _InfoRow(
                       icon:  Icons.badge_rounded,
-                      label: 'Documento',
+                      label: AppLocalizations.of(context)!.document,
                       value: widget.sesion.numeroDocumento,
                     ),
                     const SizedBox(height: 16),
                     _InfoRow(
                       icon:  Icons.email_rounded,
-                      label: 'Correo',
+                      label: AppLocalizations.of(context)!.email,
                       value: widget.sesion.email,
                     ),
                   ],
@@ -189,7 +190,7 @@ class _ProfileViewState extends State<ProfileView> {
 
               _MenuButton(
                 icon:    Icons.info_outline_rounded,
-                label:   'Acerca de NorteGol',
+                label:   '${AppLocalizations.of(context)!.about} NorteGol',
                 onTap: () => Navigator.of(context).push(
                   CustomPageRoute(const AboutView()),
                 ),
@@ -199,7 +200,7 @@ class _ProfileViewState extends State<ProfileView> {
 
               _MenuButton(
                 icon:      Icons.logout_rounded,
-                label:     'Cerrar sesión',
+                label:     AppLocalizations.of(context)!.logOut,
                 isDestructive: true,
                 onTap:     _handleLogout,
               ),

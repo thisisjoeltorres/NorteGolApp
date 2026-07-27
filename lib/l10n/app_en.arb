@@ -246,5 +246,11 @@
   "noRegisteredPlayers": "No players registered yet",
   "noTeam": "No team",
   "youSureDelete": "Are you sure you want to delete",
-  "accountWillBeDeleted": "Their app access account will be deleted."
+  "accountWillBeDeleted": "Their app access account will be deleted.",
+  "trainer": "Coach",
+  "referee": "Referee",
+  "logOut": "Log out",
+  "youSureLogOut": "Are you sure you want to log out?",
+  "myProfile": "My profile",
+  "email": "Email"
 }
