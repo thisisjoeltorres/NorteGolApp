@@ -75,17 +75,17 @@ class _BottomNavbarState extends State<BottomNavbar> {
     if (widget.sesion.esStaff) {
       return switch (index) {
         0 => loc.tourHome,
-        1 => loc.tourChat,      // Clubes
-        2 => loc.tourChat,      // Partido
-        3 => loc.tourHistory,   // Equipos
-        4 => loc.tourHistory,   // Jugadores
+        1 => loc.tourClubs,        // Clubes
+        2 => loc.tourMatches,     // Partido
+        3 => loc.tourTeams,      // Equipos
+        4 => loc.tourPlayers,   // Jugadores
         _ => '',
       };
     }
     // Jugador
     return switch (index) {
-      0 => loc.tourHome,
-      1 => loc.tourHistory,
+      0 => loc.tourHome,     // Dashboard / Partidos
+      1 => loc.tourMyStats, // Estadisticas
       _ => '',
     };
   }
@@ -95,22 +95,24 @@ class _BottomNavbarState extends State<BottomNavbar> {
     if (widget.sesion.esStaff) {
       return switch (index) {
         0 => loc.tourHomeDescription,
-        1 => loc.tourChatDescription,
-        2 => loc.tourChatDescription,
-        3 => loc.tourHistoryDescription,
-        4 => loc.tourHistoryDescription,
+        1 => loc.tourClubsDescription,
+        2 => loc.tourMatchesDescription,
+        3 => loc.tourTeamsDescription,
+        4 => loc.tourPlayersDescription,
         _ => '',
       };
     }
     return switch (index) {
       0 => loc.tourHomeDescription,
-      1 => loc.tourHistoryDescription,
+      1 => loc.tourMyStatsDescription,
       _ => '',
     };
   }
 
   @override
   Widget build(BuildContext context) {
+    final isPlayer = widget.items.length == 2;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.onSurface,
@@ -153,6 +155,7 @@ class _BottomNavbarState extends State<BottomNavbar> {
                 child: NavButton(
                   icon: item.icon,
                   selected: widget.currentIndex == index,
+                  hasPlayerPadding: isPlayer,
                 ),
               ),
             );

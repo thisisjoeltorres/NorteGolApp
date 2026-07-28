@@ -5,19 +5,13 @@ import 'package:nortegol_app/views/clubs_view.dart';
 import 'package:nortegol_app/views/components/bottom-navbar.dart';
 import 'package:nortegol_app/views/home_view.dart';
 import 'package:nortegol_app/views/matches_view.dart';
+import 'package:nortegol_app/views/mystats_view.dart';
 import 'package:nortegol_app/views/players_view.dart';
 import 'package:nortegol_app/views/profile_view.dart';
 import 'package:nortegol_app/views/teams_view.dart';
 import 'package:nortegol_app/views/utils/custom-page-router.dart';
 import 'package:nortegol_app/views/utils/services/auth_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-
-class MisEstadisticasView extends StatelessWidget {
-  const MisEstadisticasView({super.key});
-  @override
-  Widget build(BuildContext context) =>
-      Center(child: Text(AppLocalizations.of(context)!.myStats));
-}
 
 class DashboardView extends StatefulWidget {
   final UsuarioSesion sesion;
@@ -50,7 +44,7 @@ class _DashboardViewState extends State<DashboardView> {
     // Jugador: partidos recientes y sus estadísticas
     return [
       MatchesView(sesion: widget.sesion),
-      const MisEstadisticasView(),
+      const MyStatsView(),
     ];
   }
 
