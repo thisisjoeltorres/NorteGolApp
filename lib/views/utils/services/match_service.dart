@@ -203,4 +203,43 @@ class MatchService {
 
     return partidos;
   }
+
+  // Actualizar el marcador del equipo visitante
+  Future<void> actualizarMarcadorVisitante({
+    required int idPartido,
+    required int marcadorVisitante,
+  }) async {
+    await _supabase
+        .from('partidos')
+        .update({'marcador_visitante': marcadorVisitante})
+        .eq('pk_id_partido', idPartido);
+  }
+
+  // Registrar o actualizar alineación (upsert)
+  Future<void> registrarAlineacion({
+    required int idPartido,
+    required int idMiembro,
+    required int idEquipo,
+    bool esTitular = false,
+    int minutoEntrada = 0,
+  }) async {
+    await _supabase.from('alineaciones').upsert({
+      'fk_id_partido':  idPartido,
+      'fk_id_miembro':  idMiembro,
+      'fk_id_equipo':   idEquipo,
+      'es_titular':     esTitular,
+      'minuto_entrada': minutoEntrada,
+    }, onConflict: 'fk_id_partido,fk_id_miembro');
+  }
+
+  // Actualizar el minuto de salida de las alineaciones al finalizar el partido
+  Future<void> actualizarMinutoSalidaAlineaciones({
+    required int idPartido,
+    required int minutoSalida,
+  }) async {
+    await _supabase
+        .from('alineaciones')
+        .update({'minuto_salida': minutoSalida})
+        .eq('fk_id_partido', idPartido);
+  }
 }

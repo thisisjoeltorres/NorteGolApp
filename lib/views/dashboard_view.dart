@@ -44,7 +44,7 @@ class _DashboardViewState extends State<DashboardView> {
     // Jugador: partidos recientes y sus estadísticas
     return [
       MatchesView(sesion: widget.sesion),
-      const MyStatsView(),
+      MyStatsView(sesion: widget.sesion),
     ];
   }
 

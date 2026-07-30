@@ -134,13 +134,37 @@ class _LiveMatchViewState extends State<LiveMatchView> {
 
   // Modal de selección de jugador
   void _mostrarSelectorJugador(String tipoEvento) {
-    // Para goles del visitante externo, registrar sin jugador
     if (_idEquipoVisitante == null && tipoEvento == 'gol') {
-      _registrarGolExterno();
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('¿Quién marcó?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                _registrarGolExterno();
+              },
+              child: Text(_nombreVisitante),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                _abrirModal(tipoEvento, 'local');
+              },
+              child: Text(_nombreLocal),
+            ),
+          ],
+        ),
+      );
       return;
     }
+    _abrirModal(tipoEvento, 'local');
+  }
 
-    String equipoSeleccionado = 'local';
+  // Modal de selección de jugador
+  void _abrirModal(String tipoEvento, String equipoInicial) {
+    String equipoSeleccionado = equipoInicial;
     String busqueda = '';
 
     showModalBottomSheet(
@@ -342,6 +366,15 @@ class _LiveMatchViewState extends State<LiveMatchView> {
         tipoEvento: tipoEvento,
       );
 
+      // NUEVO: Upsert en alineaciones a través del servicio
+      await _service.registrarAlineacion(
+        idPartido: _idPartido,
+        idMiembro: idMiembro,
+        idEquipo: idEquipo,
+        esTitular: false,
+        minutoEntrada: 0,
+      );
+
       // Actualizar marcador local si fue gol
       if (tipoEvento == 'gol') {
         setState(() {
@@ -365,15 +398,27 @@ class _LiveMatchViewState extends State<LiveMatchView> {
 
   // Gol del equipo visitante externo (sin jugador)
   Future<void> _registrarGolExterno() async {
-    setState(() => _marcadorVisitante++);
-    // Para visitante externo registramos sin fk_id_miembro real
-    // usando el primer miembro del equipo local como placeholder de equipo
-    // NOTA ESCALABILIDAD: cuando se soporte equipo externo como entidad,
-    // este caso se maneja con un equipo fantasma registrado en la BD.
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(AppLocalizations.of(context)!.visitTeamGoalRegistered),
-      duration: Duration(seconds: 2),
-    ));
+    final nuevoMarcador = _marcadorVisitante + 1;
+    setState(() => _marcadorVisitante = nuevoMarcador);
+
+    try {
+      await _service.actualizarMarcadorVisitante(
+        idPartido: _idPartido,
+        marcadorVisitante: nuevoMarcador,
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context)!.visitTeamGoalRegistered),
+        duration: const Duration(seconds: 2),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Error: ${e.toString()}'),
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ));
+    }
   }
 
   Future<void> _handleFinalizar() async {
@@ -410,6 +455,12 @@ class _LiveMatchViewState extends State<LiveMatchView> {
     _saveTimer?.cancel();
 
     try {
+      // Actualizar el minuto de salida de todos los jugadores que participaron
+      await _service.actualizarMinutoSalidaAlineaciones(
+        idPartido: _idPartido,
+        minutoSalida: _minutoActual,
+      );
+
       await _service.finalizarPartido(
         idPartido:            _idPartido,
         tiempoFinalSegundos:  _segundos,
