@@ -285,5 +285,6 @@
   "errorLoadingTeams": "Error loading teams.",
   "noRegisteredTeams": "No teams registered yet.",
   "noClub": "No club",
-  "live": "Live"
+  "live": "Live",
+  "whoGoal": "Who scored?"
 }

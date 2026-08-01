@@ -138,21 +138,24 @@ class _LiveMatchViewState extends State<LiveMatchView> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('¿Quién marcó?'),
+          title: Text(AppLocalizations.of(context)!.whoGoal, style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: 16.0,
+          ),),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
                 _registrarGolExterno();
               },
-              child: Text(_nombreVisitante),
+              child: Text(_nombreVisitante, style: TextStyle(color: Theme.of(context).colorScheme.onSurface),),
             ),
             TextButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
                 _abrirModal(tipoEvento, 'local');
               },
-              child: Text(_nombreLocal),
+              child: Text(_nombreLocal,style: TextStyle(color: Theme.of(context).colorScheme.onSurface),),
             ),
           ],
         ),
@@ -435,13 +438,13 @@ class _LiveMatchViewState extends State<LiveMatchView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(context)!.cancel),
+            child: Text(AppLocalizations.of(context)!.cancel, style: TextStyle(color: Theme.of(context).colorScheme.onSurface),),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(AppLocalizations.of(context)!.finish,
                 style: TextStyle(
-                    color: Theme.of(ctx).colorScheme.primary,
+                    color: Theme.of(ctx).colorScheme.onSurface,
                     fontWeight: FontWeight.w600)),
           ),
         ],
@@ -553,7 +556,7 @@ class _LiveMatchViewState extends State<LiveMatchView> {
               // Panel de gestos táctiles
               Container(
                 width: double.infinity,
-                height: 280,
+                height: 300,
                 decoration: BoxDecoration(
                   color: Colors.grey[100],
                   borderRadius: BorderRadius.circular(16),
@@ -573,28 +576,49 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                     onLongPress: () => _mostrarSelectorJugador('tarjeta_roja'),
                     child: Padding(
                       padding: EdgeInsets.all(20),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      child: Stack(
                         children: [
-                          _GestureHint(
-                            icon: Icons.keyboard_arrow_up,
-                            text: '${AppLocalizations.of(context)!.swipeUp} → ${AppLocalizations.of(context)!.goal.toUpperCase()}',
+                          Align(
+                            alignment: Alignment.bottomLeft,
+                            child: Text(
+                              'LIVE\nMATCH',
+                              style: TextStyle(
+                                fontSize: 80,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.05),
+                                height: 1.0,
+                              ),
+                            ),
                           ),
-                          _GestureHint(
-                            icon: Icons.touch_app_outlined,
-                            text: '${AppLocalizations.of(context)!.doubleTouch} → ${AppLocalizations.of(context)!.yellowCard.toUpperCase()}',
+                          Align(
+                            alignment: Alignment.center,
+                            child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _GestureHint(
+                                icon: Icons.keyboard_arrow_up,
+                                text: '${AppLocalizations.of(context)!.swipeUp}: ${AppLocalizations.of(context)!.goal.toUpperCase()}',
+                              ),
+                              VerticalSpacing(4.0),
+                              _GestureHint(
+                                icon: Icons.touch_app_outlined,
+                                text: '${AppLocalizations.of(context)!.doubleTouch}: ${AppLocalizations.of(context)!.yellowCard.toUpperCase()}',
+                              ),
+                              VerticalSpacing(4.0),
+                              _GestureHint(
+                                icon: Icons.timer_outlined,
+                                text: '${AppLocalizations.of(context)!.hold}: ${AppLocalizations.of(context)!.redCard.toUpperCase()}',
+                              ),
+                              VerticalSpacing(4.0),
+                              _GestureHint(
+                                icon: Icons.keyboard_arrow_down,
+                                text: '${AppLocalizations.of(context)!.swipeDown}: ${AppLocalizations.of(context)!.assist.toUpperCase()}',
+                                iconBelow: true,
+                              ),
+                            ],
+                                                    ),
                           ),
-                          _GestureHint(
-                            icon: Icons.timer_outlined,
-                            text: '${AppLocalizations.of(context)!.hold} → ${AppLocalizations.of(context)!.redCard.toUpperCase()}',
-                          ),
-                          _GestureHint(
-                            icon: Icons.keyboard_arrow_down,
-                            text: '${AppLocalizations.of(context)!.swipeDown} → ${AppLocalizations.of(context)!.assist.toUpperCase()}',
-                            iconBelow: true,
-                          ),
-                        ],
-                      ),
+                        ]),
                     ),
                   ),
                 ),
@@ -608,7 +632,7 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                 children: [
                   Text(AppLocalizations.of(context)!.recentEvents,
                       style: TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600)),
+                          fontSize: 15, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                   if (_eventos.isNotEmpty)
                     Text('${_eventos.length} ${AppLocalizations.of(context)!.event.toLowerCase()}${_eventos.length != 1 ? 's' : ''}',
                         style: TextStyle(
@@ -710,7 +734,7 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                       width: 18, height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2.5, color: Colors.white))
-                      : const Icon(Icons.stop_rounded),
+                      : Icon(Icons.stop_circle_rounded, color: Theme.of(context).colorScheme.surface,),
                   label: Text(
                     _finalizando ? 'Finalizando...' : 'Finalizar partido',
                     style: const TextStyle(

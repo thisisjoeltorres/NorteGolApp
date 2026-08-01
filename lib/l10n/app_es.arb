@@ -285,5 +285,6 @@
   "errorLoadingTeams": "Error al cargar equipos.",
   "noRegisteredTeams": "Aún no hay equipos registrados.",
   "noClub": "Sin club",
-  "live": "En vivo"
+  "live": "En vivo",
+  "whoGoal": "¿Quién marcó?"
 }
