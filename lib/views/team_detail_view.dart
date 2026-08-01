@@ -183,10 +183,10 @@ class _TeamDetailViewState extends State<TeamDetailView> {
               padding: const EdgeInsets.only(right: 12),
               child: TextButton.icon(
                 onPressed: _abrirSelectorJugadores,
-                icon: const Icon(Icons.person_add_rounded, size: 18),
-                label: Text(AppLocalizations.of(context)!.add),
+                icon: Icon(Icons.person_add_rounded, size: 18, color: Theme.of(context).colorScheme.onSurface,),
+                label: Text(AppLocalizations.of(context)!.add, style: TextStyle(color: Theme.of(context).colorScheme.onSurface),),
                 style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -235,8 +235,13 @@ class _TeamDetailViewState extends State<TeamDetailView> {
                     VerticalSpacing(8),
                     TextButton.icon(
                       onPressed: _abrirSelectorJugadores,
-                      icon: const Icon(Icons.person_add_rounded),
-                      label: Text(AppLocalizations.of(context)!.addPlayers),
+                      icon: Icon(Icons.person_add_rounded, color: Theme.of(context).colorScheme.onSurface),
+                      label: Text(AppLocalizations.of(context)!.addPlayers, style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface
+                      ),),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                   ],
                 ),
@@ -263,9 +268,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
                       // Dorsal
                       CircleAvatar(
                         radius: 20,
-                        backgroundColor: Theme.of(context)
-                            .colorScheme
-                            .primaryContainer,
+                        backgroundColor: Colors.black12,
                         child: Text(
                           j['numero_dorsal']?.toString() ?? '?',
                           style: TextStyle(
@@ -273,7 +276,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
                             fontSize: 13,
                             color: Theme.of(context)
                                 .colorScheme
-                                .primary,
+                                .onSurface,
                           ),
                         ),
                       ),
@@ -381,7 +384,7 @@ class _SelectorJugadoresState extends State<_SelectorJugadores> {
                 children: [
                   Text(AppLocalizations.of(context)!.addPlayers,
                       style: TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
+                          fontSize: 20, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
                   Text(
                     '${widget.disponibles.length} ${AppLocalizations.of(context)!.player.toLowerCase()}${widget.disponibles.length != 1 ? 'es' : ''} disponible${widget.disponibles.length != 1 ? 's' : ''}',
                     style: const TextStyle(
