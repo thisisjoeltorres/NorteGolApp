@@ -81,8 +81,14 @@ class _TeamDetailViewState extends State<TeamDetailView> {
 
     if (disponibles.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(AppLocalizations.of(context)!.noTeamlessPlayers),
+        content: Text(AppLocalizations.of(context)!.noTeamlessPlayers, style: TextStyle(
+          color: Theme.of(context).colorScheme.surface,
+        ),),
         behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.onSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8.0)
+        ),
       ));
       return;
     }
