@@ -184,7 +184,7 @@ class _TeamFormViewState extends State<TeamFormView> {
                     children: [
                       Icon(Icons.warning_amber_rounded,
                           color: Theme.of(context).colorScheme.error),
-                      const SizedBox(width: 8),
+                      const HorizontalSpacing(8),
                       Expanded(
                         child: Text(
                           AppLocalizations.of(context)!.noClubsRegisterOne,

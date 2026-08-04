@@ -101,7 +101,7 @@ class _ProfileViewState extends State<ProfileView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              const SizedBox(height: 24),
+              const VerticalSpacing(24),
 
               Center(
                 child: Column(
@@ -116,7 +116,7 @@ class _ProfileViewState extends State<ProfileView> {
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const VerticalSpacing(12),
                     Text(
                       widget.sesion.nombreCompleto,
                       style: const TextStyle(
@@ -125,7 +125,7 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 6),
+                    const VerticalSpacing(6),
                     // Chip de rol
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -143,7 +143,7 @@ class _ProfileViewState extends State<ProfileView> {
                           Icon(_iconRol,
                               size: 14,
                               color: Theme.of(context).colorScheme.primary),
-                          const SizedBox(width: 5),
+                          const HorizontalSpacing(5),
                           Text(
                             _labelRol,
                             style: TextStyle(
@@ -159,7 +159,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const VerticalSpacing(32),
 
               Container(
                 width: double.infinity,
@@ -176,7 +176,7 @@ class _ProfileViewState extends State<ProfileView> {
                       label: AppLocalizations.of(context)!.document,
                       value: widget.sesion.numeroDocumento,
                     ),
-                    const SizedBox(height: 16),
+                    const VerticalSpacing(16),
                     _InfoRow(
                       icon:  Icons.email_rounded,
                       label: AppLocalizations.of(context)!.email,
@@ -186,7 +186,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const VerticalSpacing(16),
 
               _MenuButton(
                 icon:    Icons.info_outline_rounded,
@@ -196,7 +196,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
 
-              const SizedBox(height: 10),
+              const VerticalSpacing(10),
 
               _MenuButton(
                 icon:      Icons.logout_rounded,
@@ -229,7 +229,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Icon(icon, size: 18,
             color: Theme.of(context).colorScheme.onSurface),
-        const SizedBox(width: 10),
+        const HorizontalSpacing(10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -282,7 +282,7 @@ class _MenuButton extends StatelessWidget {
           child: Row(
             children: [
               Icon(icon, size: 20, color: color),
-              const SizedBox(width: 12),
+              const HorizontalSpacing(12),
               Text(
                 label,
                 style: TextStyle(

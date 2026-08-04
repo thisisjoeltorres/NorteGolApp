@@ -283,7 +283,7 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                           children: [
                             Icon(Icons.warning_amber_rounded,
                                 color: Colors.amber, size: 14),
-                            SizedBox(width: 6),
+                            HorizontalSpacing(6),
                             Expanded(
                               child: Text(
                                 AppLocalizations.of(context)!.saveThisPassword,
