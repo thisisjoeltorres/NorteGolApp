@@ -37,16 +37,16 @@ class ClubCard extends StatelessWidget {
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Nombre del club
                   Expanded(
                     child: Text(
                       clubName,
                       style: TextStyle(
-                        fontSize: 16.0,
+                        fontSize: 24.0,
                         color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -55,6 +55,7 @@ class ClubCard extends StatelessWidget {
 
                   // Menú contextual
                   PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.0)),
                     icon: DecoratedBox(
@@ -107,7 +108,7 @@ class ClubCard extends StatelessWidget {
                 ],
               ),
 
-              VerticalSpacing(12.0),
+              VerticalSpacing(16.0),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -116,6 +117,7 @@ class ClubCard extends StatelessWidget {
                     child: CardSection(
                       sectionName:  AppLocalizations.of(context)!.teams,
                       sectionValue: teams,
+                      icon: Icons.sports_soccer_rounded,
                     ),
                   ),
                   HorizontalSpacing(8.0),
@@ -123,6 +125,7 @@ class ClubCard extends StatelessWidget {
                     child: CardSection(
                       sectionName:  AppLocalizations.of(context)!.players,
                       sectionValue: players,
+                      icon: Icons.group_rounded,
                     ),
                   ),
                 ],
