@@ -41,11 +41,15 @@ class TeamStats extends StatelessWidget {
             VerticalSpacing(8.0),
             Text(
               teamName,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12.0,
                 fontWeight: FontWeight.bold,
                 color: themeColor,
               ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              softWrap: true,
             ),
           ],
         ),
@@ -65,7 +69,7 @@ class TeamStats extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
