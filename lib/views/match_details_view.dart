@@ -1,5 +1,3 @@
-// lib/views/match_details_view.dart
-
 import 'package:flutter/material.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -84,7 +82,7 @@ class _MatchDetailsViewState extends State<MatchDetailsView> {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
             children: [
 
-              // ── Tarjeta del partido ───────────────────────
+              // Tarjetas
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -119,7 +117,6 @@ class _MatchDetailsViewState extends State<MatchDetailsView> {
 
               VerticalSpacing(28),
 
-              // ── Eventos ───────────────────────────────────
               const Text('Eventos del Partido',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               VerticalSpacing(16),
@@ -145,8 +142,6 @@ class _MatchDetailsViewState extends State<MatchDetailsView> {
     );
   }
 }
-
-// ── Widgets ───────────────────────────────────────────────────
 
 class _TeamColumn extends StatelessWidget {
   final String nombre;
