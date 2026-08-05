@@ -280,7 +280,7 @@ class _TeamDetailViewState extends State<TeamDetailView> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const HorizontalSpacing(12),
                       // Nombre y posición
                       Expanded(
                         child: Column(

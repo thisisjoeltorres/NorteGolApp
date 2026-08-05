@@ -108,7 +108,7 @@ class MatchCard extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        const HorizontalSpacing(5),
                         Text(
                           AppLocalizations.of(context)!.live.toUpperCase(),
                           style: TextStyle(

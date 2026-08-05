@@ -281,31 +281,31 @@ class _PlayerFormViewState extends State<PlayerFormView> {
 
               Row(children: [
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.bodyMass} (kg)', hint: 'Ej: 68.5', ctrl: _masaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.size} (cm)', hint: 'Ej: 175', ctrl: _tallaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
                 Expanded(child: _Field(label: AppLocalizations.of(context)!.age, hint: 'Ej: 16', ctrl: _edadCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.restingHeartRate} (lpm)', hint: 'Ej: 65', ctrl: _fcReposoCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
               ]),
               VerticalSpacing(12),
               Row(children: [
                 Expanded(child: _Field(label: AppLocalizations.of(context)!.bloodPressure, hint: 'Ej: 120/80', ctrl: _presionCtrl)),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.oxygenSaturation} O₂ (%)', hint: 'Ej: 98.0', ctrl: _saturacionCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
                 Expanded(child: _Field(label: '% ${AppLocalizations.of(context)!.bodyFat}', hint: 'Ej: 15.2', ctrl: _grasaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: AppLocalizations.of(context)!.waistToHipIndex, hint: 'Ej: 0.85', ctrl: _cinturaCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.rightHandgrip} (kg)', hint: 'Ej: 42.0', ctrl: _fuerzaDerCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.leftHandgrip} (kg)', hint: 'Ej: 39.5', ctrl: _fuerzaIzqCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
@@ -318,25 +318,25 @@ class _PlayerFormViewState extends State<PlayerFormView> {
 
               Row(children: [
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.wattsProduced} (W)', hint: 'Ej: 180', ctrl: _vatiosCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.testHeartRate} (lpm)', hint: 'Ej: 155', ctrl: _fcTestCtrl, inputType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly])),
               ]),
               VerticalSpacing(12),
               Row(children: [
                 Expanded(child: _Field(label: '% ${AppLocalizations.of(context)!.testHeartRate}', hint: 'Ej: 82.5', ctrl: _pctFcCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: '${AppLocalizations.of(context)!.vo2Max} (ml/kg/min)', hint: 'Ej: 52.3', ctrl: _vo2Ctrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
               VerticalSpacing(12),
               Row(children: [
                 Expanded(child: _Field(label: AppLocalizations.of(context)!.mets, hint: 'Ej: 8.5', ctrl: _metCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: AppLocalizations.of(context)!.effortRating, hint: 'Ej: Bueno', ctrl: _clasificacionCtrl)),
               ]),
               VerticalSpacing(12),
               Row(children: [
                 Expanded(child: _Field(label: AppLocalizations.of(context)!.recoveryHeartRate, hint: 'Ej: 28.0', ctrl: _recuperacionFcCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 12),
+                const HorizontalSpacing(12),
                 Expanded(child: _Field(label: '% ${AppLocalizations.of(context)!.recovery}', hint: 'Ej: 72.0', ctrl: _pctRecuperacionCtrl, inputType: const TextInputType.numberWithOptions(decimal: true))),
               ]),
 
@@ -414,7 +414,7 @@ class _Field extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 6),
+        const VerticalSpacing(6),
         TextFormField(
           controller:      ctrl,
           keyboardType:    inputType,

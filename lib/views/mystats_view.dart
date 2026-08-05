@@ -296,7 +296,7 @@ class _HeaderJugador extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          const HorizontalSpacing(16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,7 +308,7 @@ class _HeaderJugador extends StatelessWidget {
                         color: Colors.white),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 4),
+                const VerticalSpacing(4),
                 Text(posicion,
                     style: TextStyle(
                         fontSize: 13,
@@ -381,7 +381,7 @@ class _StatItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, size: 20, color: color),
-          const SizedBox(height: 6),
+          const VerticalSpacing(6),
           Text(valor,
               style: TextStyle(
                   fontSize: 20,

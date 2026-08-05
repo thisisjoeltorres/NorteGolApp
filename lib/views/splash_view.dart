@@ -68,7 +68,7 @@ class _SplashViewState extends State<SplashView> {
               'assets/images/brand/nortegol-logo.svg',
               height: 56,
             ),
-            const SizedBox(height: 32),
+            const VerticalSpacing(32),
             SizedBox(
               width: 24,
               height: 24,

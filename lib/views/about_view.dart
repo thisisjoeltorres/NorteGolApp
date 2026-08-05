@@ -27,14 +27,14 @@ class AboutView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 40),
+              const VerticalSpacing(40),
 
               SvgPicture.asset(
                 'assets/images/brand/nortegol-logo.svg',
                 height: 56,
               ),
 
-              const SizedBox(height: 16),
+              const VerticalSpacing(16),
 
               Text(
                 '${AppLocalizations.of(context)!.version} 1.0.0',
@@ -47,7 +47,7 @@ class AboutView extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 40),
+              const VerticalSpacing(40),
 
               Container(
                 width: double.infinity,
@@ -106,7 +106,7 @@ class AboutView extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              const VerticalSpacing(16),
             ],
           ),
         ),
@@ -135,7 +135,7 @@ class _InfoItem extends StatelessWidget {
             Theme.of(context).colorScheme.onSurface.withOpacity(0.45),
           ),
         ),
-        const SizedBox(height: 3),
+        const VerticalSpacing(3),
         Text(
           value,
           style: const TextStyle(
