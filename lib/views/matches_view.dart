@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/components/action_button.dart';
 import 'package:nortegol_app/views/components/match_card.dart';
+import 'package:nortegol_app/views/match_details_view.dart';
 import 'package:nortegol_app/views/match_setup_view.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/services/auth_service.dart';
@@ -164,7 +165,11 @@ class _MatchesViewState extends State<MatchesView> {
                       final estado    = p['estado'] as String;
 
                       return MatchCard(
-                        onCardTap:   () {},
+                        onCardTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => MatchDetailsView(partido: p),
+                          ),
+                        ),
                         isFinished:  estado == 'finalizado',
                         date:        _formatearFecha(p['fecha_hora'] as String?),
                         localTeam:   eLocal?['nombre_equipo']  as String? ?? 'Local',
