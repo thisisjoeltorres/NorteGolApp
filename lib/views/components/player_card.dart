@@ -73,7 +73,7 @@ class PlayerCard extends StatelessWidget {
                               ChipStatus(isEnabled: enabled),
                             ],
                           ),
-                          const VerticalSpacing(2),
+                          VerticalSpacing(2.0),
                           Text(
                             '$teamName • $position',
                             style: const TextStyle(

@@ -186,7 +186,7 @@ class _MatchSetupViewState extends State<MatchSetupView> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const HorizontalSpacing(6),
+                      HorizontalSpacing(6),
                       Switch.adaptive(
                         activeColor: Theme.of(context).colorScheme.surface,
                         activeTrackColor: Theme.of(context).colorScheme.onSurface,
@@ -353,7 +353,7 @@ class _TeamResumen extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurface, size: 28),
             ),
           ),
-          const VerticalSpacing(6),
+          VerticalSpacing(6),
           Text(
             nombre,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),

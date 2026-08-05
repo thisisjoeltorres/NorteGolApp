@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:nortegol_app/views/dashboard_view.dart';
 import 'package:nortegol_app/views/login_view.dart';
 import 'package:nortegol_app/views/onboarding_view.dart';
+import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/custom-page-router.dart';
 import 'package:nortegol_app/views/utils/services/auth_service.dart';
 import 'package:nortegol_app/views/utils/shared_prefs.dart';
@@ -68,7 +69,7 @@ class _SplashViewState extends State<SplashView> {
               'assets/images/brand/nortegol-logo.svg',
               height: 56,
             ),
-            const VerticalSpacing(32),
+            VerticalSpacing(32),
             SizedBox(
               width: 24,
               height: 24,

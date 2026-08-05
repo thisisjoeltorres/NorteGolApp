@@ -534,7 +534,7 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const HorizontalSpacing(4),
+                          HorizontalSpacing(4.0),
                           Text(
                             _tiempoFormateado,
                             style: const TextStyle(
@@ -777,8 +777,8 @@ class _GestureHint extends StatelessWidget {
             fontWeight: FontWeight.w500, color: Colors.black54));
     return Column(
       children: iconBelow
-          ? [textWidget, const VerticalSpacing(2), iconWidget]
-          : [iconWidget, const VerticalSpacing(2), textWidget],
+          ? [textWidget, VerticalSpacing(2.0), iconWidget]
+          : [iconWidget, VerticalSpacing(2.0), textWidget],
     );
   }
 }

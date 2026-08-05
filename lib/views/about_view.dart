@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:nortegol_app/views/styles/spaces.dart';
 
 class AboutView extends StatelessWidget {
   const AboutView({super.key});
@@ -27,14 +28,14 @@ class AboutView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const VerticalSpacing(40),
+              VerticalSpacing(40.0),
 
               SvgPicture.asset(
                 'assets/images/brand/nortegol-logo.svg',
                 height: 56,
               ),
 
-              const VerticalSpacing(16),
+              VerticalSpacing(16.0),
 
               Text(
                 '${AppLocalizations.of(context)!.version} 1.0.0',
@@ -47,7 +48,7 @@ class AboutView extends StatelessWidget {
                 ),
               ),
 
-              const VerticalSpacing(40),
+              VerticalSpacing(40.0),
 
               Container(
                 width: double.infinity,
@@ -106,7 +107,7 @@ class AboutView extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const VerticalSpacing(16),
+              VerticalSpacing(16.0),
             ],
           ),
         ),
@@ -135,7 +136,7 @@ class _InfoItem extends StatelessWidget {
             Theme.of(context).colorScheme.onSurface.withOpacity(0.45),
           ),
         ),
-        const VerticalSpacing(3),
+        VerticalSpacing(3.0),
         Text(
           value,
           style: const TextStyle(
