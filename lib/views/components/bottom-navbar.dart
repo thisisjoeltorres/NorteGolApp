@@ -111,7 +111,7 @@ class _BottomNavbarState extends State<BottomNavbar> {
 
   @override
   Widget build(BuildContext context) {
-    final isPlayer = widget.items.length == 2;
+    const double gap = 4.0;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -119,43 +119,47 @@ class _BottomNavbarState extends State<BottomNavbar> {
         borderRadius: BorderRadius.circular(64.0),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 0.0),
+        padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: gap),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: List.generate(widget.items.length, (index) {
             final item = widget.items[index];
-            return Showcase(
-              key: _showcaseKeys[index],
-              title: _showcaseTitle(context, index),
-              description: _showcaseDesc(context, index),
-              tooltipBorderRadius: BorderRadius.circular(24.0),
-              tooltipPadding: const EdgeInsets.symmetric(
-                  vertical: 16.0, horizontal: 16.0),
-              targetPadding: const EdgeInsets.symmetric(
-                  vertical: 4.0, horizontal: 4.0),
-              targetBorderRadius: BorderRadius.circular(32.0),
-              tooltipBackgroundColor:
-              Theme.of(context).colorScheme.surfaceContainer,
-              titlePadding: const EdgeInsets.only(bottom: 8.0),
-              scaleAnimationCurve: Curves.ease,
-              titleTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              descTextStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 14.0,
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.tertiary,
-              ),
-              child: GestureDetector(
-                onTap: () => widget.onTap(index),
-                child: NavButton(
-                  icon: item.icon,
-                  selected: widget.currentIndex == index,
-                  hasPlayerPadding: isPlayer,
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: gap / 2),
+                child: Showcase(
+                  key: _showcaseKeys[index],
+                  title: _showcaseTitle(context, index),
+                  description: _showcaseDesc(context, index),
+                  tooltipBorderRadius: BorderRadius.circular(24.0),
+                  tooltipPadding: const EdgeInsets.symmetric(
+                      vertical: 16.0, horizontal: 16.0),
+                  targetPadding: const EdgeInsets.symmetric(
+                      vertical: 4.0, horizontal: 4.0),
+                  targetBorderRadius: BorderRadius.circular(32.0),
+                  tooltipBackgroundColor:
+                  Theme.of(context).colorScheme.surfaceContainer,
+                  titlePadding: const EdgeInsets.only(bottom: 8.0),
+                  scaleAnimationCurve: Curves.ease,
+                  titleTextStyle: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16.0,
+                    fontFamily: 'Inter',
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  descTextStyle: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14.0,
+                    fontFamily: 'Inter',
+                    color: Theme.of(context).colorScheme.tertiary,
+                  ),
+                  child: GestureDetector(
+                    onTap: () => widget.onTap(index),
+                    child: NavButton(
+                      icon: item.icon,
+                      selected: widget.currentIndex == index,
+                    ),
+                  ),
                 ),
               ),
             );
