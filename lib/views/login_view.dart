@@ -133,125 +133,137 @@ class _LoginViewState extends State<LoginView> {
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
-          child: Center(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment:  MainAxisAlignment.center,
-                children: [
-                  // Logo + descripción
-                  SizedBox(
-                    width: screenWidth * 0.72,
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.of(context).size.height -
+                  MediaQuery.of(context).padding.top -
+                  MediaQuery.of(context).padding.bottom,
+            ),
+            child: IntrinsicHeight(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
+                child: Center(
+                  child: Form(
+                    key: _formKey,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment:  MainAxisAlignment.center,
                       children: [
-                        SvgPicture.asset(
-                          'assets/images/brand/nortegol-logo.svg',
-                          height: 48,
-                        ),
-                        VerticalSpacing(16.0),
-                        Text(
-                          AppLocalizations.of(context)!.logInInfo,
-                          style: TextStyle(
-                            fontSize: 14.0,
-                            color: Color(0xFF606064),
+                        // Logo + descripción
+                        SizedBox(
+                          width: screenWidth * 0.72,
+                          child: Column(
+                            children: [
+                              SvgPicture.asset(
+                                'assets/images/brand/nortegol-logo.svg',
+                                height: 48,
+                              ),
+                              VerticalSpacing(16.0),
+                              Text(
+                                AppLocalizations.of(context)!.logInInfo,
+                                style: TextStyle(
+                                  fontSize: 14.0,
+                                  color: Color(0xFF606064),
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
-                          textAlign: TextAlign.center,
+                        ),
+
+                        VerticalSpacing(32.0),
+
+                        // Campo: Documento
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)!.identityDocument,
+                              style: TextStyle(
+                                fontSize: 13.0,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            VerticalSpacing(6.0),
+                            TextFormField(
+                              controller:       _documentController,
+                              keyboardType:     TextInputType.number,
+                              textInputAction:  TextInputAction.next,
+                              validator:        _validateDocument,
+                              enabled:          !_isLoading,
+                              decoration: const InputDecoration(
+                                hintText: 'Ej: 1234567890',
+                                hintStyle: TextStyle(
+                                  color:    Color(0xFFAAAAAA),
+                                  fontSize: 14.0,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        VerticalSpacing(20.0),
+
+                        // Campo: Contraseña
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)!.password,
+                              style: TextStyle(
+                                fontSize: 13.0,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            VerticalSpacing(6.0),
+                            TextFormField(
+                              controller:      _passwordController,
+                              obscureText:     _obscurePassword,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _handleLogin(),
+                              validator:       _validatePassword,
+                              enabled:         !_isLoading,
+                              decoration: InputDecoration(
+                                hintText: '••••••••',
+                                hintStyle: const TextStyle(
+                                  color:    Color(0xFFAAAAAA),
+                                  fontSize: 14.0,
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                  onPressed: () => setState(
+                                        () => _obscurePassword = !_obscurePassword,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        VerticalSpacing(32.0),
+
+                        // Botón
+                        PrimaryButton(
+                          hasPadding:      false,
+                          buttonText:      AppLocalizations.of(context)!.logIn,
+                          isLoading:       _isLoading,
+                          onButtonPressed: _handleLogin,
+                          isButtonEnabled: !_isLoading &&
+                              _documentController.text.isNotEmpty &&
+                              _passwordController.text.isNotEmpty,
                         ),
                       ],
                     ),
                   ),
-
-                  VerticalSpacing(32.0),
-
-                  // Campo: Documento
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)!.identityDocument,
-                        style: TextStyle(
-                          fontSize: 13.0,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      VerticalSpacing(6.0),
-                      TextFormField(
-                        controller:       _documentController,
-                        keyboardType:     TextInputType.number,
-                        textInputAction:  TextInputAction.next,
-                        validator:        _validateDocument,
-                        enabled:          !_isLoading,
-                        decoration: const InputDecoration(
-                          hintText: 'Ej: 1234567890',
-                          hintStyle: TextStyle(
-                            color:    Color(0xFFAAAAAA),
-                            fontSize: 14.0,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  VerticalSpacing(20.0),
-
-                  // Campo: Contraseña
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)!.password,
-                        style: TextStyle(
-                          fontSize: 13.0,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      VerticalSpacing(6.0),
-                      TextFormField(
-                        controller:      _passwordController,
-                        obscureText:     _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _handleLogin(),
-                        validator:       _validatePassword,
-                        enabled:         !_isLoading,
-                        decoration: InputDecoration(
-                          hintText: '••••••••',
-                          hintStyle: const TextStyle(
-                            color:    Color(0xFFAAAAAA),
-                            fontSize: 14.0,
-                          ),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                            onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  VerticalSpacing(32.0),
-
-                  // Botón
-                  PrimaryButton(
-                    hasPadding:      false,
-                    buttonText:      AppLocalizations.of(context)!.logIn,
-                    isLoading:       _isLoading,
-                    onButtonPressed: _handleLogin,
-                    isButtonEnabled: !_isLoading &&
-                        _documentController.text.isNotEmpty &&
-                        _passwordController.text.isNotEmpty,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
