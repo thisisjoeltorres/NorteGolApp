@@ -148,6 +148,7 @@ class _LoginViewState extends State<LoginView> {
                 padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
                 child: Center(
                   child: Form(
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     key: _formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -238,10 +239,13 @@ class _LoginViewState extends State<LoginView> {
                                     _obscurePassword
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
+                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                                   ),
-                                  onPressed: () => setState(
-                                        () => _obscurePassword = !_obscurePassword,
-                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _obscurePassword = !_obscurePassword;
+                                    });
+                                  },
                                 ),
                               ),
                             ),
