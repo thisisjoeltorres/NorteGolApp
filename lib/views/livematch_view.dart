@@ -204,17 +204,23 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${AppLocalizations.of(context)!.register} ${_labelEvento(tipoEvento)}',
-                            style: const TextStyle(
-                                fontSize: 20, fontWeight: FontWeight.bold)),
-                        Text(
-                          AppLocalizations.of(context)!.selectPlayer,
-                          style: TextStyle(fontSize: 13, color: Colors.black54),
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${AppLocalizations.of(context)!.register} ${_labelEvento(tipoEvento)}',
+                              style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
+                          ),
+                          Text(
+                            AppLocalizations.of(context)!.selectPlayer,
+                            style: TextStyle(fontSize: 13, color: Colors.black54),
+                          ),
+                        ],
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded, size: 28),

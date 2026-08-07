@@ -19,97 +19,110 @@ class AboutView extends StatelessWidget {
         ),
         title: Text(
           '${AppLocalizations.of(context)!.about} NorteGol',
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
         ),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              VerticalSpacing(40.0),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight,
+                ),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      VerticalSpacing(40.0),
 
-              SvgPicture.asset(
-                'assets/images/brand/nortegol-logo.svg',
-                height: 56,
-              ),
+                      SvgPicture.asset(
+                        'assets/images/brand/nortegol-logo.svg',
+                        height: 56,
+                      ),
 
-              VerticalSpacing(16.0),
+                      VerticalSpacing(16.0),
 
-              Text(
-                '${AppLocalizations.of(context)!.version} 1.0.0',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.5),
+                      Text(
+                        '${AppLocalizations.of(context)!.version} 1.0.0',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.5),
+                        ),
+                      ),
+
+                      VerticalSpacing(40.0),
+
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _InfoItem(
+                              label: AppLocalizations.of(context)!.app,
+                              value: 'NorteGol',
+                            ),
+                            const Divider(height: 24),
+                            _InfoItem(
+                              label: AppLocalizations.of(context)!.description,
+                              value:
+                              AppLocalizations.of(context)!.appDescription,
+                            ),
+                            const Divider(height: 24),
+                            _InfoItem(
+                              label: AppLocalizations.of(context)!.developer,
+                              value: 'Joel Torres',
+                            ),
+                            const Divider(height: 24),
+                            _InfoItem(
+                              label: AppLocalizations.of(context)!.university,
+                              value:
+                              'Universidad de Pamplona\nSede Villa del Rosario',
+                            ),
+                            const Divider(height: 24),
+                            _InfoItem(
+                              label: AppLocalizations.of(context)!.version,
+                              value: '1.0.0',
+                            ),
+                            const Divider(height: 24),
+                            _InfoItem(
+                              label: AppLocalizations.of(context)!.tech,
+                              value: 'Flutter · Supabase · PostgreSQL',
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const Spacer(),
+                      VerticalSpacing(24.0),
+
+                      Text(
+                        '© 2026 NorteGol. ${AppLocalizations.of(context)!.allRights}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.35),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      VerticalSpacing(16.0),
+                    ],
+                  ),
                 ),
               ),
-
-              VerticalSpacing(40.0),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _InfoItem(
-                      label: AppLocalizations.of(context)!.app,
-                      value: 'NorteGol',
-                    ),
-                    const Divider(height: 24),
-                    _InfoItem(
-                      label: AppLocalizations.of(context)!.description,
-                      value:
-                      AppLocalizations.of(context)!.appDescription,
-                    ),
-                    const Divider(height: 24),
-                    _InfoItem(
-                      label: AppLocalizations.of(context)!.developer,
-                      value: 'Joel Torres',
-                    ),
-                    const Divider(height: 24),
-                    _InfoItem(
-                      label: AppLocalizations.of(context)!.university,
-                      value: 'Universidad de Pamplona\nSede Villa del Rosario',
-                    ),
-                    const Divider(height: 24),
-                    _InfoItem(
-                      label: AppLocalizations.of(context)!.version,
-                      value: '1.0.0',
-                    ),
-                    const Divider(height: 24),
-                    _InfoItem(
-                      label: AppLocalizations.of(context)!.tech,
-                      value: 'Flutter · Supabase · PostgreSQL',
-                    ),
-                  ],
-                ),
-              ),
-
-              const Spacer(),
-
-              Text(
-                '© 2025 NorteGol. ${AppLocalizations.of(context)!.allRights}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.35),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              VerticalSpacing(16.0),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
