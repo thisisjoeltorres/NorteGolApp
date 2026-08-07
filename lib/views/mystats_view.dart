@@ -1,5 +1,3 @@
-// lib/views/mystats_view.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
@@ -349,7 +347,7 @@ class _GridStats extends StatelessWidget {
       physics:          const NeverScrollableScrollPhysics(),
       crossAxisSpacing: 10,
       mainAxisSpacing:  10,
-      childAspectRatio: 1.1,
+      childAspectRatio: 0.95,
       children: items,
     );
   }
@@ -371,7 +369,7 @@ class _StatItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       decoration: BoxDecoration(
         color: color.withOpacity(0.08),
         borderRadius: BorderRadius.circular(16),
@@ -382,14 +380,20 @@ class _StatItem extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: color),
           VerticalSpacing(6.0),
-          Text(valor,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              valor,
               style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: color)),
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
+          ),
           Text(label,
               style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: Theme.of(context)
                       .colorScheme
