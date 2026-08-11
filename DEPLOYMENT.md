@@ -64,7 +64,7 @@ flutter build apk --release
 
 ```
 
-> **Nota técnica:** Este proyecto está configurado para requerir **Gradle 8.14.0+** y **Android NDK 28.2+**. Si el compilador arroja un error de NDK, asegúrate de que tu archivo `android/app/build.gradle.kts` tenga especificada la versión: `ndkVersion = "28.2.13676358"`.
+> **Nota técnica:** Este proyecto está configurado para requerir **Gradle 8.14.0+** y **Android NDK 27.0+** (específicamente la versión `27.0.12077973`). Si el compilador arroja un error de NDK, asegúrate de que tu archivo `android/app/build.gradle.kts` (o `build.gradle`) tenga especificada la versión: `ndkVersion = "27.0.12077973"`.
 
 ### Ubicación del APK:
 
