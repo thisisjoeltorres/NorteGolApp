@@ -286,5 +286,15 @@
   "noRegisteredTeams": "Aún no hay equipos registrados.",
   "noClub": "Sin club",
   "live": "En vivo",
-  "whoGoal": "¿Quién marcó?"
+  "whoGoal": "¿Quién marcó?",
+  "profileNotSet": "Tu perfil aún no ha sido configurado por el entrenador.",
+  "matchPerformance": "Rendimiento en partidos",
+  "titles": "Titularidades",
+  "minutes": "Minutos",
+  "goals": "Goles",
+  "assists": "Asistencias",
+  "yellowCards": "T. Amarillas",
+  "redCards": "T. Rojas",
+  "bmi": "IMC",
+  "classification": "Clasificación"
 }

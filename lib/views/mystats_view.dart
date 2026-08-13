@@ -70,10 +70,10 @@ class _MyStatsViewState extends State<MyStatsView> {
   }
 
   String _labelPosicion(String? p) => switch (p) {
-    'portero'       => 'Portero',
-    'defensa'       => 'Defensa',
-    'mediocampista' => 'Mediocampista',
-    'delantero'     => 'Delantero',
+    'portero'       => AppLocalizations.of(context)!.goalkeeper,
+    'defensa'       => AppLocalizations.of(context)!.defender,
+    'mediocampista' => AppLocalizations.of(context)!.midfielder,
+    'delantero'     => AppLocalizations.of(context)!.forward,
     _               => '—',
   };
 
@@ -120,8 +120,8 @@ class _MyStatsViewState extends State<MyStatsView> {
                           .onSurface
                           .withOpacity(0.25)),
                   VerticalSpacing(16),
-                  const Text(
-                    'Tu perfil aún no ha sido configurado por el entrenador.',
+                  Text(
+                    AppLocalizations.of(context)!.profileNotSet,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 15),
                   ),
@@ -146,48 +146,48 @@ class _MyStatsViewState extends State<MyStatsView> {
               VerticalSpacing(24),
 
               // Estadísticas de partido
-              _Seccion(titulo: 'Rendimiento en partidos'),
+              _Seccion(titulo: AppLocalizations.of(context)!.matchPerformance),
               VerticalSpacing(12),
               _GridStats(items: [
                 _StatItem(
                   icon:  Icons.sports_soccer_rounded,
-                  label: 'Partidos',
+                  label: AppLocalizations.of(context)!.matches,
                   valor: (stats?['partidos_jugados'] ?? 0).toString(),
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 _StatItem(
                   icon:  Icons.star_rounded,
-                  label: 'Titularidades',
+                  label: AppLocalizations.of(context)!.titles,
                   valor: (stats?['partidos_como_titular'] ?? 0).toString(),
                   color: const Color(0xFFF59E0B),
                 ),
                 _StatItem(
                   icon:  Icons.timer_rounded,
-                  label: 'Minutos',
+                  label: AppLocalizations.of(context)!.minutes,
                   valor: (stats?['minutos_jugados'] ?? 0).toString(),
                   color: const Color(0xFF287D00),
                 ),
                 _StatItem(
                   icon:  Icons.sports_soccer_rounded,
-                  label: 'Goles',
+                  label: AppLocalizations.of(context)!.goals,
                   valor: (stats?['goles'] ?? 0).toString(),
                   color: const Color(0xFF287D00),
                 ),
                 _StatItem(
                   icon:  Icons.handshake_rounded,
-                  label: 'Asistencias',
+                  label: AppLocalizations.of(context)!.assists,
                   valor: (stats?['asistencias'] ?? 0).toString(),
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 _StatItem(
                   icon:  Icons.square_rounded,
-                  label: 'T. Amarillas',
+                  label: AppLocalizations.of(context)!.yellowCards,
                   valor: (stats?['tarjetas_amarillas'] ?? 0).toString(),
                   color: const Color(0xFFF59E0B),
                 ),
                 _StatItem(
                   icon:  Icons.square_rounded,
-                  label: 'T. Rojas',
+                  label: AppLocalizations.of(context)!.redCards,
                   valor: (stats?['tarjetas_rojas'] ?? 0).toString(),
                   color: Theme.of(context).colorScheme.error,
                 ),
@@ -196,16 +196,16 @@ class _MyStatsViewState extends State<MyStatsView> {
               VerticalSpacing(28),
 
               // Datos biométricos
-              _Seccion(titulo: 'Datos biométricos'),
+              _Seccion(titulo: AppLocalizations.of(context)!.biometricData),
               VerticalSpacing(12),
               _TarjetaDatos(filas: [
-                _Fila('Edad',             '${perfil['edad'] ?? '—'} años'),
-                _Fila('Masa corporal',    '${perfil['masa_corporal'] ?? '—'} kg'),
-                _Fila('Talla',            '${perfil['talla'] ?? '—'} cm'),
-                _Fila('IMC',              (perfil['indice_masa_corporal'] ?? '—').toString()),
+                _Fila(AppLocalizations.of(context)!.age,             '${perfil['edad'] ?? '—'} años'),
+                _Fila(AppLocalizations.of(context)!.bodyMass,    '${perfil['masa_corporal'] ?? '—'} kg'),
+                _Fila(AppLocalizations.of(context)!.size,            '${perfil['talla'] ?? '—'} cm'),
+                _Fila(AppLocalizations.of(context)!.bmi,              (perfil['indice_masa_corporal'] ?? '—').toString()),
                 _Fila('% Grasa',          '${perfil['porcentaje_grasa'] ?? '—'} %'),
                 _Fila('Índice C/C',       (perfil['indice_cintura_cadera'] ?? '—').toString()),
-                _Fila('Presión arterial', perfil['presion_arterial'] ?? '—'),
+                _Fila(AppLocalizations.of(context)!.bloodPressure,  perfil['presion_arterial'] ?? '—'),
                 _Fila('Sat. O₂',          '${perfil['saturacion_oxigeno'] ?? '—'} %'),
               ]),
 
@@ -238,11 +238,11 @@ class _MyStatsViewState extends State<MyStatsView> {
               _Seccion(titulo: 'Capacidad aeróbica'),
               VerticalSpacing(12),
               _TarjetaDatos(filas: [
-                _Fila('VO₂ máximo',         '${perfil['vo2_maximo'] ?? '—'} ml/kg/min'),
-                _Fila('MET esfuerzo',        (perfil['met_esfuerzo'] ?? '—').toString()),
-                _Fila('Clasificación',       perfil['clasificacion_esfuerzo'] ?? '—'),
+                _Fila(AppLocalizations.of(context)!.vo2Max,         '${perfil['vo2_maximo'] ?? '—'} ml/kg/min'),
+                _Fila(AppLocalizations.of(context)!.mets,        (perfil['met_esfuerzo'] ?? '—').toString()),
+                _Fila(AppLocalizations.of(context)!.classification,       perfil['clasificacion_esfuerzo'] ?? '—'),
                 _Fila('Rec. post-esfuerzo', '${perfil['recuperacion_post_esfuerzo_fc'] ?? '—'} lpm'),
-                _Fila('% Recuperación',     '${perfil['porcentaje_recuperacion'] ?? '—'} %'),
+                _Fila('% ${AppLocalizations.of(context)!.recovery}',     '${perfil['porcentaje_recuperacion'] ?? '—'} %'),
               ]),
             ],
           ),

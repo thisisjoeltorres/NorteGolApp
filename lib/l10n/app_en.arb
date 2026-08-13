@@ -286,5 +286,15 @@
   "noRegisteredTeams": "No teams registered yet.",
   "noClub": "No club",
   "live": "Live",
-  "whoGoal": "Who scored?"
+  "whoGoal": "Who scored?",
+  "profileNotSet": "Your profile has not yet been set up by the coach.",
+  "matchPerformance": "Match performance",
+  "titles": "Starts",
+  "minutes": "Minutes",
+  "goals": "Goals",
+  "assists": "Assists",
+  "yellowCards": "Y. Cards",
+  "redCards": "R. Cards",
+  "bmi": "BMI",
+  "classification": "Classification"
 }
