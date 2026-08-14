@@ -182,10 +182,11 @@ class MatchService {
             .select('''
               minuto,
               fk_id_equipo,
+              tipo_evento,
               miembro:miembros!fk_id_miembro ( nombre )
             ''')
             .eq('fk_id_partido', idPartido)
-            .eq('tipo_evento', 'gol')
+            .inFilter('tipo_evento', ['gol', 'autogol']) // <-- CORREGIDO: incluye autogol
             .order('minuto', ascending: false)
             .limit(3);
 
@@ -200,8 +201,32 @@ class MatchService {
         };
       }
     }
-
     return partidos;
+  }
+
+  // Registrar salida de un jugador específico en sustitución
+  Future<void> registrarSalidaJugador({
+    required int idPartido,
+    required int idMiembro,
+    required int minutoSalida,
+  }) async {
+    await _supabase
+        .from('alineaciones')
+        .update({'minuto_salida': minutoSalida})
+        .eq('fk_id_partido', idPartido)
+        .eq('fk_id_miembro', idMiembro);
+  }
+
+  // Al finalizar partido, actualizar solo a los jugadores que terminaron en cancha (minuto_salida IS NULL)
+  Future<void> actualizarMinutoSalidaAlineaciones({
+    required int idPartido,
+    required int minutoSalida,
+  }) async {
+    await _supabase
+        .from('alineaciones')
+        .update({'minuto_salida': minutoSalida})
+        .eq('fk_id_partido', idPartido)
+        .isFilter('minuto_salida', null); // <-- CORREGIDO: solo afecta a quienes no salieron antes
   }
 
   // Actualizar el marcador del equipo visitante
@@ -212,6 +237,17 @@ class MatchService {
     await _supabase
         .from('partidos')
         .update({'marcador_visitante': marcadorVisitante})
+        .eq('pk_id_partido', idPartido);
+  }
+
+  // Actualizar el marcador del equipo local
+  Future<void> actualizarMarcadorLocal({
+    required int idPartido,
+    required int marcadorLocal,
+  }) async {
+    await _supabase
+        .from('partidos')
+        .update({'marcador_local': marcadorLocal})
         .eq('pk_id_partido', idPartido);
   }
 
@@ -230,16 +266,5 @@ class MatchService {
       'es_titular':     esTitular,
       'minuto_entrada': minutoEntrada,
     }, onConflict: 'fk_id_partido,fk_id_miembro');
-  }
-
-  // Actualizar el minuto de salida de las alineaciones al finalizar el partido
-  Future<void> actualizarMinutoSalidaAlineaciones({
-    required int idPartido,
-    required int minutoSalida,
-  }) async {
-    await _supabase
-        .from('alineaciones')
-        .update({'minuto_salida': minutoSalida})
-        .eq('fk_id_partido', idPartido);
   }
 }
