@@ -799,11 +799,11 @@ class _LiveMatchViewState extends State<LiveMatchView> {
                                       '${AppLocalizations.of(context)!.swipeUp}: GOL',
                                 ),
                                 _GestureHint(
-                                  icon: Icons.chevron_right_rounded,
+                                  icon: Icons.chevron_left_rounded,
                                   text: 'SWIPE IZQ.: TARJETA ROJA',
                                 ),
                                 _GestureHint(
-                                  icon: Icons.chevron_left_rounded,
+                                  icon: Icons.chevron_right_rounded,
                                   text: 'SWIPE DER.: TARJETA AMARILLA',
                                 ),
                                 _GestureHint(
