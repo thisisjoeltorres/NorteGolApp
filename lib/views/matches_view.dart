@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/components/action_button.dart';
 import 'package:nortegol_app/views/components/match_card.dart';
+import 'package:nortegol_app/views/livematch_view.dart';
 import 'package:nortegol_app/views/match_details_view.dart';
 import 'package:nortegol_app/views/match_setup_view.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
@@ -20,11 +21,13 @@ class MatchesView extends StatefulWidget {
 class _MatchesViewState extends State<MatchesView> {
   final _service = MatchService();
   late Future<List<Map<String, dynamic>>> _futurePartidos;
+  bool _hayPartidoActivo = false;
 
   @override
   void initState() {
     super.initState();
     _cargarPartidos();
+    _verificarActivo();
   }
 
   void _cargarPartidos() {
@@ -33,12 +36,29 @@ class _MatchesViewState extends State<MatchesView> {
     });
   }
 
+  Future<void> _verificarActivo() async {
+    final activo = await MatchService().hayPartidoEnCurso();
+    if (mounted) setState(() => _hayPartidoActivo = activo);
+  }
+
   Future<void> _abrirSetup() async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const MatchSetupView()),
     );
-    // Al volver, recargar por si se creó un partido nuevo
+    // Al volver, recargamos la lista y verificamos si hay partido activo
     _cargarPartidos();
+    _verificarActivo();
+  }
+
+  Future<void> _continuarPartido() async {
+    final partido = await MatchService().obtenerPartidoEnCurso();
+    if (!mounted || partido == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => LiveMatchView(partido: partido)),
+    );
+    // Al salir o finalizar el partido en vivo, actualizamos la vista
+    _cargarPartidos();
+    _verificarActivo();
   }
 
   String _formatearFecha(String? iso) {
@@ -76,8 +96,8 @@ class _MatchesViewState extends State<MatchesView> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 ActionButton(
-                  buttonText: AppLocalizations.of(context)!.newMatch,
-                  onButtonPressed: () => _abrirSetup(),
+                  buttonText: _hayPartidoActivo ? AppLocalizations.of(context)!.continueMatch : AppLocalizations.of(context)!.newMatch,
+                  onButtonPressed: _hayPartidoActivo ? () => _continuarPartido() : () => _abrirSetup(),
                 ),
               ],
             ),
@@ -152,7 +172,10 @@ class _MatchesViewState extends State<MatchesView> {
                 }
 
                 return RefreshIndicator(
-                  onRefresh: () async => _cargarPartidos(),
+                  onRefresh: () async {
+                    _cargarPartidos();
+                    await _verificarActivo();
+                  },
                   child: ListView.separated(
                     itemCount: partidos.length,
                     separatorBuilder: (_, __) => VerticalSpacing(8),
