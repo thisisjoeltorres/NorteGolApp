@@ -83,13 +83,10 @@ flutter:
 
   assets:
     - assets/
-    - assets/images/illustrations/get-started-welcome.png
-    - assets/images/illustrations/get-started-talk.png
-    - assets/images/illustrations/get-started-support.png
-    - assets/images/illustrations/kana-smiling.png
-    - assets/images/illustrations/kana-sleeping.png
-    - assets/images/illustrations/kana-meditation.svg
-    - assets/images/illustrations/gradient-bg.png
+    - assets/images/illustrations/get-started-goal.png
+    - assets/images/illustrations/get-started-stats.png
+    - assets/images/illustrations/get-started-metrics.png
+    - assets/images/illustrations/get-started-consult.png
     - assets/images/brand/nortegol-logo.svg
     - .env
 

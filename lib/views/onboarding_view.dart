@@ -45,10 +45,10 @@ class _OnboardingViewState extends State<OnboardingView> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     final List<String> images = [
-      'assets/images/illustrations/get-started-welcome.png',
-      'assets/images/illustrations/get-started-talk.png',
-      'assets/images/illustrations/get-started-support.png',
-      'assets/images/illustrations/get-started-support.png',
+      'assets/images/illustrations/get-started-goal.png',
+      'assets/images/illustrations/get-started-stats.png',
+      'assets/images/illustrations/get-started-metrics.png',
+      'assets/images/illustrations/get-started-consult.png',
     ];
 
     return Scaffold(
