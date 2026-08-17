@@ -143,7 +143,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
 
         // Navegar a la vista de credenciales
         // PlayerCredentialsView hace pop(true) al salir → refresca PlayersView
-        await Navigator.of(context).pushReplacement(
+        await Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => PlayerCredentialsView(
               nombreJugador: _nombreCtrl.text.trim(),
@@ -152,6 +152,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
             ),
           ),
         );
+        if (mounted) Navigator.of(context).pop(true);
       }
 
     } catch (e) {
