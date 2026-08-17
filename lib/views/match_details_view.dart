@@ -215,30 +215,47 @@ class _EventoRow extends StatelessWidget {
   final int? idEquipoLocal;
   const _EventoRow({required this.evento, required this.idEquipoLocal});
 
-  static const _iconos = {
-    'gol':              '⚽',
-    'asistencia':       '👟',
-    'tarjeta_amarilla': '🟨',
-    'tarjeta_roja':     '🟥',
-    'sustitucion_entra':'🔄',
-    'sustitucion_sale': '🔄',
-  };
-
   static const _labels = {
-    'gol':              'GOL',
-    'asistencia':       'ASISTENCIA',
-    'tarjeta_amarilla': 'Tarjeta Amarilla',
-    'tarjeta_roja':     'Tarjeta Roja',
-    'sustitucion_entra':'Entra',
-    'sustitucion_sale': 'Sale',
+    'gol':               'GOL',
+    'autogol':           'AUTOGOL',
+    'asistencia':        'ASISTENCIA',
+    'tarjeta_amarilla':  'Tarjeta Amarilla',
+    'tarjeta_roja':      'Tarjeta Roja',
+    'sustitucion_entra': 'Entra',
+    'sustitucion_sale':  'Sale',
   };
 
+  // Asignación de colores por tipo de evento
   Color _color(BuildContext context) => switch (evento['tipo_evento']) {
-    'gol'              => const Color(0xFF287D00),
-    'tarjeta_amarilla' => const Color(0xFFF59E0B),
-    'tarjeta_roja'     => Theme.of(context).colorScheme.error,
-    _                  => Theme.of(context).colorScheme.primary,
+    'gol'                => const Color(0xFF287D00),
+    'tarjeta_amarilla'   => const Color(0xFFF59E0B),
+    'tarjeta_roja'       => Theme.of(context).colorScheme.error,
+    'sustitucion_entra'  => const Color(0xFF287D00),                  // Verde para entrada
+    'sustitucion_sale'   => Theme.of(context).colorScheme.error,       // Rojo para salida
+    _                    => Theme.of(context).colorScheme.primary,
   };
+
+  // Construcción del icono según el tipo de evento
+  Widget _buildIconoEvento(String tipo, Color mainColor) {
+    switch (tipo) {
+      case 'gol':
+        return const Icon(Icons.sports_soccer_rounded, size: 22, color: Color(0xFF287D00));
+      case 'autogol':
+        return const Icon(Icons.sports_soccer_rounded, size: 22, color: Colors.redAccent);
+      case 'asistencia':
+        return Icon(Icons.handshake_outlined, size: 22, color: mainColor);
+      case 'tarjeta_amarilla':
+        return const _TarjetaIcon(color: Color(0xFFF59E0B));
+      case 'tarjeta_roja':
+        return const _TarjetaIcon(color: Color(0xFFEF4444));
+      case 'sustitucion_entra':
+        return Icon(Icons.arrow_upward_rounded, size: 22, color: mainColor);   // Flecha verde arriba
+      case 'sustitucion_sale':
+        return Icon(Icons.arrow_downward_rounded, size: 22, color: mainColor); // Flecha roja abajo
+      default:
+        return Icon(Icons.circle, size: 8, color: mainColor);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -252,10 +269,14 @@ class _EventoRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Icono lateral
-          Text(_iconos[tipo] ?? '•', style: const TextStyle(fontSize: 20)),
+          SizedBox(
+            width: 24,
+            height: 24,
+            child: Center(child: _buildIconoEvento(tipo, color)),
+          ),
           const SizedBox(width: 12),
 
           // Tarjeta
@@ -276,11 +297,14 @@ class _EventoRow extends StatelessWidget {
                       color: color.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text("$minuto'",
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: color)),
+                    child: Text(
+                      "$minuto'",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -290,25 +314,34 @@ class _EventoRow extends StatelessWidget {
                         Row(
                           children: [
                             Flexible(
-                              child: Text(nombre,
-                                  style: const TextStyle(
-                                      fontSize: 15, fontWeight: FontWeight.w600),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis),
+                              child: Text(
+                                nombre,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: color.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text(_labels[tipo] ?? tipo,
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: color)),
+                              child: Text(
+                                _labels[tipo] ?? tipo,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: color,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -319,11 +352,12 @@ class _EventoRow extends StatelessWidget {
                           Text(
                             'Asistencia: ${(asistidor['nombre'] as String).split(' ').first}',
                             style: TextStyle(
-                                fontSize: 12,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withOpacity(0.5)),
+                              fontSize: 12,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.5),
+                            ),
                           ),
                         ],
                       ],
@@ -332,6 +366,31 @@ class _EventoRow extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Widget privado para dibujar la tarjeta gráfica
+class _TarjetaIcon extends StatelessWidget {
+  final Color color;
+  const _TarjetaIcon({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 12,
+      height: 18,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(2.5),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.35),
+            blurRadius: 3,
+            offset: const Offset(0, 1.5),
           ),
         ],
       ),
