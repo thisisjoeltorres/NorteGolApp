@@ -22,7 +22,12 @@ class TeamService {
         .order('nombre_equipo', ascending: true);
 
     return List<Map<String, dynamic>>.from(data).map((equipo) {
-      final miembrosCount = (equipo['miembros'] as List?)?.length ?? 0;
+      // Extraemos el valor de la llave 'count' del primer elemento
+      final mList = equipo['miembros'] as List?;
+      final miembrosCount = (mList != null && mList.isNotEmpty)
+          ? (mList.first['count'] as int? ?? 0)
+          : 0;
+
       return {
         ...equipo,
         '_miembros_count': miembrosCount,
