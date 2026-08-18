@@ -23,14 +23,21 @@ class ClubService {
 
     // Aplanar conteos del JOIN anidado
     return List<Map<String, dynamic>>.from(data).map((club) {
-      final equiposCount = (club['equipos'] as List?)?.length ?? 0;
 
-      // miembros está anidado dentro de equipos, sumamos todos
+      // Extraemos el valor 'count' del primer elemento de la lista devuelta por Supabase
+      final eqList = club['equipos'] as List?;
+      final equiposCount = (eqList != null && eqList.isNotEmpty)
+          ? (eqList.first['count'] as int? ?? 0)
+          : 0;
+
+      // Extraemos el 'count' de miembros sumando el de cada equipo
       int miembrosCount = 0;
       final equiposData = club['miembros'] as List? ?? [];
       for (final eq in equiposData) {
-        final mList = eq['miembros'] as List? ?? [];
-        miembrosCount += mList.length;
+        final mList = eq['miembros'] as List?;
+        if (mList != null && mList.isNotEmpty) {
+          miembrosCount += (mList.first['count'] as int? ?? 0);
+        }
       }
 
       return {
