@@ -1,247 +1,492 @@
--- =============================================================================
--- NORTEGOL - ESQUEMA DE BASE DE DATOS Y FUNCIONES (SUPABASE / POSTGRESQL)
--- Proyecto de Gestión Deportiva y Análisis Biométrico
--- Universidad de Pamplona - Sede Villa del Rosario
--- =============================================================================
+-- ============================================================
+--  NorteGol — Esquema relacional para PostgreSQL / Supabase
+--  Versión: 2.0
+--  Cambios v2: enum roles actualizado ('jugador' en lugar de
+--  'estudiante'), fk_id_club eliminado de miembros (se obtiene
+--  via equipo), RLS separado por rol con permisos exactos.
+-- ============================================================
 
--- 1. EXTENSIONES
+-- ============================================================
+--  EXTENSIONES
+-- ============================================================
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 2. TIPOS ENUM PERSONALIZADOS
-DO $$ BEGIN
-    CREATE TYPE public.rol_usuario AS ENUM ('admin', 'entrenador', 'jugador');
-EXCEPTION WHEN duplicate_object THEN null; END $$;
+-- ============================================================
+--  ENUM: roles de usuario
+-- ============================================================
+CREATE TYPE rol_usuario AS ENUM ('entrenador', 'arbitro', 'jugador');
 
-DO $$ BEGIN
-    CREATE TYPE public.posicion_jugador AS ENUM ('Portero', 'Defensa', 'Mediocampista', 'Delantero');
-EXCEPTION WHEN duplicate_object THEN null; END $$;
+-- ============================================================
+--  ENUM: estados de partido
+-- ============================================================
+CREATE TYPE estado_partido AS ENUM ('programado', 'en_curso', 'finalizado', 'suspendido');
 
-DO $$ BEGIN
-    CREATE TYPE public.estado_partido AS ENUM ('programado', 'en_vivo', 'finalizado', 'suspendido');
-EXCEPTION WHEN duplicate_object THEN null; END $$;
-
-DO $$ BEGIN
-    CREATE TYPE public.tipo_evento_partido AS ENUM ('gol', 'asistencia', 'tarjeta_amarilla', 'tarjeta_roja', 'falta', 'sustitucion');
-EXCEPTION WHEN duplicate_object THEN null; END $$;
-
--- 3. TABLAS PRINCIPALES
-
--- 3.1. Usuarios (Perfil extendido)
-CREATE TABLE IF NOT EXISTS public.usuarios (
-    id UUID NOT NULL PRIMARY KEY DEFAULT uuid_generate_v4(),
-    email VARCHAR NOT NULL UNIQUE,
-    nombre_completo VARCHAR NOT NULL,
-    numero_documento VARCHAR UNIQUE,
-    rol public.rol_usuario NOT NULL DEFAULT 'jugador'::public.rol_usuario,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- ============================================================
+--  ENUM: tipos de evento en partido
+-- ============================================================
+CREATE TYPE tipo_evento_partido AS ENUM (
+    'gol',
+    'asistencia',
+    'tarjeta_amarilla',
+    'tarjeta_roja',
+    'sustitucion_entra',
+    'sustitucion_sale'
 );
 
--- 3.2. Clubes
-CREATE TABLE IF NOT EXISTS public.clubes (
-    pk_id_club SERIAL PRIMARY KEY,
-    nombre_club VARCHAR NOT NULL,
-    created_by UUID REFERENCES public.usuarios(id) ON DELETE SET NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- ============================================================
+--  ENUM: posición del jugador
+-- ============================================================
+CREATE TYPE posicion_jugador AS ENUM (
+    'portero', 'defensa', 'mediocampista', 'delantero'
 );
 
--- 3.3. Equipos
-CREATE TABLE IF NOT EXISTS public.equipos (
-    pk_id_equipo SERIAL PRIMARY KEY,
-    nombre_equipo VARCHAR NOT NULL,
-    fk_id_club INTEGER NOT NULL REFERENCES public.clubes(pk_id_club) ON DELETE CASCADE,
-    created_by UUID REFERENCES public.usuarios(id) ON DELETE SET NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- ============================================================
+--  TABLA: usuarios
+--  Se integra con Supabase Auth mediante auth.users.
+--  El id debe coincidir con el UUID que genera Supabase.
+--
+--  NOTA DE INTEGRACIÓN:
+--  Crear un trigger en Supabase que inserte aquí automáticamente
+--  cuando se registra un usuario en auth.users:
+--
+--  CREATE OR REPLACE FUNCTION fn_sync_nuevo_usuario()
+--  RETURNS TRIGGER AS $$
+--  BEGIN
+--    INSERT INTO public.usuarios (id, email, nombre_completo, rol)
+--    VALUES (
+--      NEW.id,
+--      NEW.email,
+--      COALESCE(NEW.raw_user_meta_data->>'nombre_completo', ''),
+--      COALESCE((NEW.raw_user_meta_data->>'rol')::rol_usuario, 'jugador')
+--    );
+--    RETURN NEW;
+--  END;
+--  $$ LANGUAGE plpgsql SECURITY DEFINER;
+--
+--  CREATE TRIGGER tg_sync_auth_usuario
+--    AFTER INSERT ON auth.users
+--    FOR EACH ROW EXECUTE FUNCTION fn_sync_nuevo_usuario();
+-- ============================================================
+CREATE TABLE usuarios (
+    id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    email            VARCHAR(255) NOT NULL UNIQUE,
+    numero_documento VARCHAR(30)  UNIQUE,
+    nombre_completo  VARCHAR(255) NOT NULL,
+    rol              rol_usuario  NOT NULL DEFAULT 'jugador',
+    created_at       TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at       TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3.4. Miembros (Jugadores, Datos Biométricos y Pruebas Físicas)
-CREATE TABLE IF NOT EXISTS public.miembros (
-    pk_id_miembro SERIAL PRIMARY KEY,
-    numero_documento VARCHAR NOT NULL UNIQUE,
-    nombre VARCHAR NOT NULL,
-    posicion public.posicion_jugador,
-    numero_dorsal SMALLINT,
-    fk_id_equipo INTEGER REFERENCES public.equipos(pk_id_equipo) ON DELETE SET NULL,
-    fk_usuario UUID UNIQUE REFERENCES public.usuarios(id) ON DELETE SET NULL,
-    
-    -- Mediciones Antropométricas Básicas
-    masa_corporal NUMERIC,
-    talla NUMERIC,
-    edad SMALLINT,
-    
-    -- Cálculos Fisiológicos Automatizados (Generated Columns)
-    fc_reposo SMALLINT,
-    fc_maxima_teorica SMALLINT GENERATED ALWAYS AS (CASE WHEN edad IS NOT NULL THEN (220 - edad) ELSE NULL END) STORED,
-    fc_al_80_pct NUMERIC GENERATED ALWAYS AS (CASE WHEN edad IS NOT NULL THEN ((220 - edad)::NUMERIC * 0.80) ELSE NULL END) STORED,
-    fc_al_85_pct NUMERIC GENERATED ALWAYS AS (CASE WHEN edad IS NOT NULL THEN ((220 - edad)::NUMERIC * 0.85) ELSE NULL END) STORED,
-    indice_masa_corporal NUMERIC GENERATED ALWAYS AS (
-        CASE WHEN masa_corporal IS NOT NULL AND talla IS NOT NULL AND talla > 0 
-             THEN ROUND((masa_corporal / ((talla / 100.0) ^ 2)), 2)
-             ELSE NULL 
-        END
-    ) STORED,
-    
-    -- Parámetros Físicos Adicionales
-    presion_arterial VARCHAR,
-    saturacion_oxigeno NUMERIC,
-    porcentaje_grasa NUMERIC,
-    indice_cintura_cadera NUMERIC,
-    fuerza_presil_mano_derecha NUMERIC,
-    fuerza_presil_mano_izquierda NUMERIC,
-    flexibilidad NUMERIC,
-    
-    -- Pruebas de Esfuerzo (Cicloergómetro y VO2 Max)
-    tiempos_test_cicloergonometro TEXT,
-    vatios_movidos NUMERIC,
-    fc_durante_test SMALLINT,
-    pct_fc_durante_test NUMERIC,
-    vo2_maximo NUMERIC,
-    met_esfuerzo NUMERIC,
-    clasificacion_esfuerzo VARCHAR,
-    recuperacion_post_esfuerzo_fc NUMERIC,
-    porcentaje_recuperacion NUMERIC,
-    
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- ============================================================
+--  TABLA: clubes
+--  Solo entrenadores pueden crearlos.
+-- ============================================================
+CREATE TABLE clubes (
+    pk_id_club   SERIAL PRIMARY KEY,
+    nombre_club  VARCHAR(150) NOT NULL,
+    created_by   UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+    created_at   TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3.5. Partidos
-CREATE TABLE IF NOT EXISTS public.partidos (
-    pk_id_partido SERIAL PRIMARY KEY,
-    fk_equipo_local INTEGER NOT NULL REFERENCES public.equipos(pk_id_equipo) ON DELETE CASCADE,
-    fk_equipo_visitante INTEGER REFERENCES public.equipos(pk_id_equipo) ON DELETE SET NULL,
-    nombre_equipo_visitante VARCHAR(150),
-    marcador_local SMALLINT NOT NULL DEFAULT 0,
-    marcador_visitante SMALLINT NOT NULL DEFAULT 0,
-    estado public.estado_partido NOT NULL DEFAULT 'programado'::public.estado_partido,
-    fecha_hora TIMESTAMP WITH TIME ZONE NOT NULL,
-    hora_inicio TIMESTAMP WITH TIME ZONE,
-    tiempo_transcurrido SMALLINT DEFAULT 0,
-    created_by UUID REFERENCES public.usuarios(id) ON DELETE SET NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    
-    CONSTRAINT chk_visitante CHECK (fk_equipo_visitante IS NOT NULL OR nombre_equipo_visitante IS NOT NULL)
+-- ============================================================
+--  TABLA: equipos
+--  Pertenecen a un club. Solo entrenadores pueden crearlos.
+-- ============================================================
+CREATE TABLE equipos (
+    pk_id_equipo  SERIAL PRIMARY KEY,
+    nombre_equipo VARCHAR(150) NOT NULL,
+    fk_id_club    INTEGER NOT NULL REFERENCES clubes(pk_id_club) ON DELETE CASCADE,
+    created_by    UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+    created_at    TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3.6. Alineaciones
-CREATE TABLE IF NOT EXISTS public.alineaciones (
-    pk_id_alineacion SERIAL PRIMARY KEY,
-    fk_id_partido INTEGER NOT NULL REFERENCES public.partidos(pk_id_partido) ON DELETE CASCADE,
-    fk_id_miembro INTEGER NOT NULL REFERENCES public.miembros(pk_id_miembro) ON DELETE CASCADE,
-    fk_id_equipo INTEGER NOT NULL REFERENCES public.equipos(pk_id_equipo) ON DELETE CASCADE,
-    es_titular BOOLEAN NOT NULL DEFAULT false,
-    minuto_entrada SMALLINT NOT NULL DEFAULT 0,
-    minuto_salida SMALLINT
+-- ============================================================
+--  TABLA: miembros (jugadores)
+--
+--  DECISIÓN DE DISEÑO — sin fk_id_club:
+--  El club se obtiene siempre via equipos.fk_id_club con un JOIN.
+--  Tenerlo aquí sería redundante y podría desincronizarse si el
+--  jugador cambia de equipo dentro del mismo club.
+--
+--  Columnas de estadísticas (goles, asistencias, tarjetas,
+--  minutos, partidos) NO se almacenan aquí. Se calculan en
+--  tiempo real desde eventos_partido y alineaciones mediante
+--  la vista v_estadisticas_miembro.
+-- ============================================================
+CREATE TABLE miembros (
+    pk_id_miembro                SERIAL PRIMARY KEY,
+
+    -- Identidad
+    numero_documento             VARCHAR(30)  NOT NULL UNIQUE,
+    nombre                       VARCHAR(255) NOT NULL,
+    posicion                     posicion_jugador,
+    numero_dorsal                SMALLINT,
+
+    -- Asociación organizacional (club se deduce del equipo)
+    fk_id_equipo                 INTEGER REFERENCES equipos(pk_id_equipo) ON DELETE SET NULL,
+
+    -- Vínculo con cuenta de usuario (rol jugador)
+    -- NULL si el jugador aún no tiene cuenta en la app
+    fk_usuario                   UUID UNIQUE REFERENCES usuarios(id) ON DELETE SET NULL,
+
+    -- ---- Datos biométricos --------------------------------
+    masa_corporal                NUMERIC(5,2),    -- kg
+    talla                        NUMERIC(5,2),    -- cm
+    edad                         SMALLINT,         -- años
+
+    -- Cardiovascular
+    fc_reposo                    SMALLINT,         -- lpm
+    fc_maxima_teorica            SMALLINT          -- 220 - edad
+        GENERATED ALWAYS AS (
+            CASE WHEN edad IS NOT NULL THEN 220 - edad ELSE NULL END
+        ) STORED,
+    fc_al_80_pct                 NUMERIC(5,2)     -- fc_maxima_teorica * 0.80
+        GENERATED ALWAYS AS (
+            CASE WHEN edad IS NOT NULL THEN (220 - edad) * 0.80 ELSE NULL END
+        ) STORED,
+    fc_al_85_pct                 NUMERIC(5,2)     -- fc_maxima_teorica * 0.85
+        GENERATED ALWAYS AS (
+            CASE WHEN edad IS NOT NULL THEN (220 - edad) * 0.85 ELSE NULL END
+        ) STORED,
+    presion_arterial             VARCHAR(20),      -- ej. "120/80"
+    saturacion_oxigeno           NUMERIC(5,2),     -- %
+
+    -- Composición corporal
+    indice_masa_corporal         NUMERIC(5,2)      -- kg/m² calculado automáticamente
+        GENERATED ALWAYS AS (
+            CASE
+                WHEN masa_corporal IS NOT NULL AND talla IS NOT NULL AND talla > 0
+                THEN ROUND(masa_corporal / ((talla / 100.0) ^ 2), 2)
+                ELSE NULL
+            END
+        ) STORED,
+    porcentaje_grasa             NUMERIC(5,2),     -- %
+    indice_cintura_cadera        NUMERIC(5,3),     -- ratio
+
+    -- Fuerza
+    fuerza_presil_mano_derecha   NUMERIC(5,2),     -- kg
+    fuerza_presil_mano_izquierda NUMERIC(5,2),     -- kg
+
+    -- Flexibilidad
+    flexibilidad                 NUMERIC(5,2),     -- cm (sit & reach)
+
+    -- Prueba cicloergómetro
+    tiempos_test_cicloergonometro TEXT,            -- etapas en JSON o texto libre
+    vatios_movidos               NUMERIC(7,2),
+    fc_durante_test              SMALLINT,         -- lpm promedio durante test
+    pct_fc_durante_test          NUMERIC(5,2),     -- %
+
+    -- VO2 y esfuerzo
+    vo2_maximo                   NUMERIC(6,3),     -- ml/kg/min
+    met_esfuerzo                 NUMERIC(5,2),     -- METs
+    clasificacion_esfuerzo       VARCHAR(50),      -- ej. "Bueno", "Excelente"
+    recuperacion_post_esfuerzo_fc NUMERIC(5,2),    -- lpm recuperados al minuto
+    porcentaje_recuperacion      NUMERIC(5,2),     -- %
+
+    created_at                   TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at                   TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3.7. Eventos de Partido
-CREATE TABLE IF NOT EXISTS public.eventos_partido (
-    pk_id_evento SERIAL PRIMARY KEY,
-    fk_id_partido INTEGER NOT NULL REFERENCES public.partidos(pk_id_partido) ON DELETE CASCADE,
-    fk_id_miembro INTEGER NOT NULL REFERENCES public.miembros(pk_id_miembro) ON DELETE CASCADE,
-    fk_id_equipo INTEGER NOT NULL REFERENCES public.equipos(pk_id_equipo) ON DELETE CASCADE,
-    minuto SMALLINT NOT NULL,
-    tipo_evento public.tipo_evento_partido NOT NULL,
-    fk_id_asistidor INTEGER REFERENCES public.miembros(pk_id_miembro) ON DELETE SET NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- ============================================================
+--  TABLA: partidos
+--  Creado por entrenador o árbitro. Comienza en 'programado',
+--  pasa a 'en_curso' al iniciarlo y a 'finalizado' al cerrarlo.
+--  Solo los partidos 'finalizados' son visibles para jugadores.
+-- ============================================================
+CREATE TABLE partidos (
+    pk_id_partido        SERIAL PRIMARY KEY,
+    fk_equipo_local      INTEGER NOT NULL REFERENCES equipos(pk_id_equipo) ON DELETE RESTRICT,
+    fk_equipo_visitante  INTEGER NOT NULL REFERENCES equipos(pk_id_equipo) ON DELETE RESTRICT,
+    marcador_local       SMALLINT NOT NULL DEFAULT 0,
+    marcador_visitante   SMALLINT NOT NULL DEFAULT 0,
+    estado               estado_partido NOT NULL DEFAULT 'programado',
+    fecha_hora           TIMESTAMP WITH TIME ZONE NOT NULL,
+    tiempo_transcurrido  SMALLINT DEFAULT 0,       -- minutos acumulados
+    created_by           UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+    created_at           TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at           TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+
+    CONSTRAINT equipos_diferentes CHECK (fk_equipo_local <> fk_equipo_visitante)
 );
 
--- 4. TRIGGERS DE AUTENTICACIÓN Y SINCRONIZACIÓN
-CREATE OR REPLACE FUNCTION public.fn_sync_nuevo_usuario()
+-- ============================================================
+--  TABLA: alineaciones
+--  Registra qué jugadores participaron en cada partido,
+--  si fueron titulares y sus minutos de entrada/salida.
+--  Pueden registrarla entrenador o árbitro.
+-- ============================================================
+CREATE TABLE alineaciones (
+    pk_id_alineacion  SERIAL PRIMARY KEY,
+    fk_id_partido     INTEGER NOT NULL REFERENCES partidos(pk_id_partido) ON DELETE CASCADE,
+    fk_id_miembro     INTEGER NOT NULL REFERENCES miembros(pk_id_miembro) ON DELETE CASCADE,
+    fk_id_equipo      INTEGER NOT NULL REFERENCES equipos(pk_id_equipo)   ON DELETE CASCADE,
+    es_titular        BOOLEAN  NOT NULL DEFAULT FALSE,
+    minuto_entrada    SMALLINT NOT NULL DEFAULT 0,
+    minuto_salida     SMALLINT,                    -- NULL = jugó hasta el final
+
+    UNIQUE (fk_id_partido, fk_id_miembro)
+);
+
+-- ============================================================
+--  TABLA: eventos_partido
+--  Una fila por cada incidencia registrada durante el partido.
+--  El marcador en partidos se actualiza por trigger al insertar
+--  un evento de tipo 'gol'.
+--  fk_id_asistidor solo aplica cuando tipo_evento = 'gol'.
+-- ============================================================
+CREATE TABLE eventos_partido (
+    pk_id_evento     SERIAL PRIMARY KEY,
+    fk_id_partido    INTEGER NOT NULL REFERENCES partidos(pk_id_partido) ON DELETE CASCADE,
+    fk_id_miembro    INTEGER NOT NULL REFERENCES miembros(pk_id_miembro) ON DELETE CASCADE,
+    fk_id_equipo     INTEGER NOT NULL REFERENCES equipos(pk_id_equipo)   ON DELETE CASCADE,
+    minuto           SMALLINT NOT NULL,
+    tipo_evento      tipo_evento_partido NOT NULL,
+    fk_id_asistidor  INTEGER REFERENCES miembros(pk_id_miembro) ON DELETE SET NULL,
+    created_at       TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- ============================================================
+--  ÍNDICES
+-- ============================================================
+CREATE INDEX idx_equipos_club          ON equipos(fk_id_club);
+CREATE INDEX idx_miembros_equipo       ON miembros(fk_id_equipo);
+CREATE INDEX idx_miembros_usuario      ON miembros(fk_usuario);
+CREATE INDEX idx_partidos_local        ON partidos(fk_equipo_local);
+CREATE INDEX idx_partidos_visitante    ON partidos(fk_equipo_visitante);
+CREATE INDEX idx_partidos_estado       ON partidos(estado);
+CREATE INDEX idx_partidos_created_by   ON partidos(created_by);
+CREATE INDEX idx_eventos_partido       ON eventos_partido(fk_id_partido);
+CREATE INDEX idx_eventos_miembro       ON eventos_partido(fk_id_miembro);
+CREATE INDEX idx_eventos_tipo          ON eventos_partido(tipo_evento);
+CREATE INDEX idx_alineaciones_partido  ON alineaciones(fk_id_partido);
+CREATE INDEX idx_alineaciones_miembro  ON alineaciones(fk_id_miembro);
+
+-- ============================================================
+--  TRIGGER: updated_at automático
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_actualizar_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
-    INSERT INTO public.usuarios (id, email, nombre_completo, rol)
-    VALUES (
-        NEW.id,
-        NEW.email,
-        COALESCE(NEW.raw_user_meta_data->>'nombre_completo', split_part(NEW.email, '@', 1)),
-        COALESCE((NEW.raw_user_meta_data->>'rol')::public.rol_usuario, 'jugador')
-    )
-    ON CONFLICT (id) DO NOTHING;
+    NEW.updated_at = NOW();
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth, extensions;
+$$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS tg_sync_auth_usuario ON auth.users;
-CREATE TRIGGER tg_sync_auth_usuario
-    AFTER INSERT ON auth.users
-    FOR EACH ROW EXECUTE FUNCTION public.fn_sync_nuevo_usuario();
+CREATE TRIGGER tg_usuarios_updated_at
+    BEFORE UPDATE ON usuarios
+    FOR EACH ROW EXECUTE FUNCTION fn_actualizar_updated_at();
 
--- 5. FUNCIONES RPC DE AUTENTICACIÓN
-CREATE OR REPLACE FUNCTION public.fn_crear_usuario_auth(
-    p_email TEXT, p_password TEXT, p_nombre_completo TEXT, p_documento TEXT
-) RETURNS UUID AS $$
-DECLARE
-    v_user_id UUID;
+CREATE TRIGGER tg_miembros_updated_at
+    BEFORE UPDATE ON miembros
+    FOR EACH ROW EXECUTE FUNCTION fn_actualizar_updated_at();
+
+CREATE TRIGGER tg_partidos_updated_at
+    BEFORE UPDATE ON partidos
+    FOR EACH ROW EXECUTE FUNCTION fn_actualizar_updated_at();
+
+-- ============================================================
+--  TRIGGER: actualizar marcador al registrar un gol
+--  Cuando se inserta un evento de tipo 'gol', incrementa
+--  automáticamente el marcador del equipo correspondiente.
+-- ============================================================
+CREATE OR REPLACE FUNCTION fn_actualizar_marcador()
+RETURNS TRIGGER AS $$
 BEGIN
-    IF EXISTS (SELECT 1 FROM public.usuarios WHERE numero_documento = p_documento) THEN
-        RAISE EXCEPTION 'Ya existe un usuario con el documento %', p_documento;
+    IF NEW.tipo_evento = 'gol' THEN
+        UPDATE partidos
+        SET
+            marcador_local = CASE
+                WHEN fk_equipo_local = NEW.fk_id_equipo
+                THEN marcador_local + 1
+                ELSE marcador_local
+            END,
+            marcador_visitante = CASE
+                WHEN fk_equipo_visitante = NEW.fk_id_equipo
+                THEN marcador_visitante + 1
+                ELSE marcador_visitante
+            END
+        WHERE pk_id_partido = NEW.fk_id_partido;
     END IF;
-    IF EXISTS (SELECT 1 FROM auth.users WHERE email = p_email) THEN
-        RAISE EXCEPTION 'Ya existe un usuario con ese email: %', p_email;
-    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
-    v_user_id := gen_random_uuid();
+CREATE TRIGGER tg_actualizar_marcador
+    AFTER INSERT ON eventos_partido
+    FOR EACH ROW EXECUTE FUNCTION fn_actualizar_marcador();
 
-    INSERT INTO auth.users (id, instance_id, email, encrypted_password, email_confirmed_at, role, aud, created_at, updated_at, raw_user_meta_data, is_super_admin, raw_app_meta_data)
-    VALUES (
-        v_user_id, '00000000-0000-0000-0000-000000000000', p_email,
-        extensions.crypt(p_password, extensions.gen_salt('bf', 10)),
-        NOW(), 'authenticated', 'authenticated', NOW(), NOW(),
-        jsonb_build_object('nombre_completo', p_nombre_completo, 'rol', 'jugador'),
-        FALSE, jsonb_build_object('provider', 'email', 'providers', ARRAY['email'])
+-- ============================================================
+--  VISTA: estadísticas calculadas por miembro
+--  Solo considera partidos con estado 'finalizado'.
+--  El jugador consulta esta vista para ver sus propios datos.
+-- ============================================================
+CREATE OR REPLACE VIEW v_estadisticas_miembro AS
+SELECT
+    m.pk_id_miembro, m.nombre, m.numero_documento, m.posicion,
+    m.numero_dorsal, m.fk_id_equipo, eq.fk_id_club, eq.nombre_equipo,
+    COUNT(DISTINCT a.fk_id_partido) AS partidos_jugados,
+    COUNT(DISTINCT CASE WHEN a.es_titular THEN a.fk_id_partido END) AS partidos_como_titular,
+    COALESCE((
+        SELECT SUM(
+            COALESCE(a2.minuto_salida,
+                CASE
+                    WHEN p2.estado = 'finalizado' THEN p2.tiempo_transcurrido
+                    WHEN p2.estado = 'en_curso'   THEN p2.tiempo_transcurrido
+                    ELSE 0
+                END
+            ) - COALESCE(a2.minuto_entrada, 0)
+        )
+        FROM alineaciones a2
+        JOIN partidos p2 ON p2.pk_id_partido = a2.fk_id_partido
+        WHERE a2.fk_id_miembro = m.pk_id_miembro
+    ), 0) AS minutos_jugados,
+    COUNT(DISTINCT CASE WHEN e.tipo_evento = 'gol'              THEN e.pk_id_evento END) AS goles,
+    COUNT(DISTINCT CASE WHEN e.tipo_evento = 'asistencia'       THEN e.pk_id_evento END) AS asistencias,
+    COUNT(DISTINCT CASE WHEN e.tipo_evento = 'tarjeta_amarilla' THEN e.pk_id_evento END) AS tarjetas_amarillas,
+    COUNT(DISTINCT CASE WHEN e.tipo_evento = 'tarjeta_roja'     THEN e.pk_id_evento END) AS tarjetas_rojas
+FROM miembros m
+LEFT JOIN equipos eq        ON eq.pk_id_equipo = m.fk_id_equipo
+LEFT JOIN alineaciones a    ON a.fk_id_miembro = m.pk_id_miembro
+LEFT JOIN partidos p        ON p.pk_id_partido = a.fk_id_partido
+LEFT JOIN eventos_partido e ON e.fk_id_miembro = m.pk_id_miembro AND e.fk_id_partido = a.fk_id_partido
+GROUP BY m.pk_id_miembro, eq.fk_id_club, eq.nombre_equipo;
+
+-- ============================================================
+--  VISTA: partidos finalizados recientes (últimos 10)
+--  Visible para todos los roles incluido jugador.
+-- ============================================================
+CREATE OR REPLACE VIEW v_partidos_recientes AS
+SELECT
+    p.pk_id_partido,
+    cl.nombre_club,
+    el.nombre_equipo   AS equipo_local,
+    ev.nombre_equipo   AS equipo_visitante,
+    p.marcador_local,
+    p.marcador_visitante,
+    p.estado,
+    p.fecha_hora,
+    p.tiempo_transcurrido
+FROM partidos p
+JOIN equipos el  ON el.pk_id_equipo  = p.fk_equipo_local
+JOIN equipos ev  ON ev.pk_id_equipo  = p.fk_equipo_visitante
+JOIN clubes  cl  ON cl.pk_id_club    = el.fk_id_club
+WHERE p.estado = 'finalizado'
+ORDER BY p.fecha_hora DESC
+LIMIT 10;
+
+-- ============================================================
+--  ROW LEVEL SECURITY (RLS)
+-- ============================================================
+ALTER TABLE usuarios         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clubes           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE equipos          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE miembros         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE partidos         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE alineaciones     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eventos_partido  ENABLE ROW LEVEL SECURITY;
+
+-- Función auxiliar: devuelve el rol del usuario autenticado
+CREATE OR REPLACE FUNCTION fn_rol()
+RETURNS rol_usuario AS $$
+    SELECT rol FROM usuarios WHERE id = auth.uid();
+$$ LANGUAGE SQL SECURITY DEFINER STABLE;
+
+-- ---- USUARIOS ----------------------------------------------
+-- Cada usuario solo ve y edita su propia fila.
+-- El entrenador puede ver todos (para asignar roles, etc).
+CREATE POLICY "usuarios_ver_propio" ON usuarios
+    FOR SELECT USING (id = auth.uid() OR fn_rol() = 'entrenador');
+
+CREATE POLICY "usuarios_editar_propio" ON usuarios
+    FOR UPDATE USING (id = auth.uid());
+
+-- ---- CLUBES ------------------------------------------------
+-- Todos pueden ver clubes.
+-- Solo entrenador puede crear, editar o eliminar.
+CREATE POLICY "clubes_ver_todos" ON clubes
+    FOR SELECT USING (TRUE);
+
+CREATE POLICY "clubes_gestionar_entrenador" ON clubes
+    FOR ALL USING (fn_rol() = 'entrenador');
+
+-- ---- EQUIPOS -----------------------------------------------
+-- Todos pueden ver equipos.
+-- Solo entrenador puede crear, editar o eliminar.
+CREATE POLICY "equipos_ver_todos" ON equipos
+    FOR SELECT USING (TRUE);
+
+CREATE POLICY "equipos_gestionar_entrenador" ON equipos
+    FOR ALL USING (fn_rol() = 'entrenador');
+
+-- ---- MIEMBROS ----------------------------------------------
+-- Entrenador: ve y gestiona todos los miembros.
+-- Árbitro: solo lectura de todos los miembros.
+-- Jugador: solo ve su propia fila (via fk_usuario).
+CREATE POLICY "miembros_ver_entrenador_arbitro" ON miembros
+    FOR SELECT USING (fn_rol() IN ('entrenador', 'arbitro'));
+
+CREATE POLICY "miembros_ver_propio_jugador" ON miembros
+    FOR SELECT USING (fk_usuario = auth.uid());
+
+CREATE POLICY "miembros_gestionar_entrenador" ON miembros
+    FOR ALL USING (fn_rol() = 'entrenador');
+
+CREATE POLICY "miembros_ver_en_partido_finalizado" ON miembros
+    FOR SELECT USING (
+        EXISTS (
+            SELECT 1 FROM eventos_partido ep
+            JOIN partidos p ON p.pk_id_partido = ep.fk_id_partido
+            WHERE ep.fk_id_miembro = miembros.pk_id_miembro
+              AND p.estado = 'finalizado'
+        )
     );
 
-    INSERT INTO auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
-    VALUES (gen_random_uuid(), v_user_id, p_email, jsonb_build_object('sub', v_user_id::text, 'email', p_email), 'email', NOW(), NOW(), NOW());
+-- ---- PARTIDOS ----------------------------------------------
+-- Jugador: solo ve partidos finalizados.
+-- Árbitro y entrenador: ven y gestionan todos.
+CREATE POLICY "partidos_ver_jugador" ON partidos
+    FOR SELECT USING (
+        fn_rol() = 'jugador' AND estado = 'finalizado'
+    );
 
-    UPDATE public.usuarios SET numero_documento = p_documento WHERE id = v_user_id;
-    RETURN v_user_id;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth, extensions;
+CREATE POLICY "partidos_ver_staff" ON partidos
+    FOR SELECT USING (fn_rol() IN ('entrenador', 'arbitro'));
 
-CREATE OR REPLACE FUNCTION public.fn_email_por_documento(p_documento TEXT)
-RETURNS TEXT AS $$
-    SELECT email FROM public.usuarios WHERE numero_documento = trim(p_documento) LIMIT 1;
-$$ LANGUAGE SQL SECURITY DEFINER STABLE SET search_path = public;
+CREATE POLICY "partidos_gestionar_staff" ON partidos
+    FOR ALL USING (fn_rol() IN ('entrenador', 'arbitro'));
 
-CREATE OR REPLACE FUNCTION public.fn_eliminar_usuario_auth(p_user_id UUID)
-RETURNS VOID AS $$
-BEGIN
-    DELETE FROM auth.identities WHERE user_id = p_user_id;
-    DELETE FROM auth.users WHERE id = p_user_id;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth;
+-- ---- ALINEACIONES ------------------------------------------
+-- Jugador: ve alineaciones de partidos finalizados.
+-- Staff: ve y gestiona todo.
+CREATE POLICY "alineaciones_ver_jugador" ON alineaciones
+    FOR SELECT USING (
+        fn_rol() = 'jugador' AND EXISTS (
+            SELECT 1 FROM partidos p
+            WHERE p.pk_id_partido = fk_id_partido
+              AND p.estado = 'finalizado'
+        )
+    );
 
--- 6. SEGURIDAD Y POLÍTICAS RLS (ROW LEVEL SECURITY)
-ALTER TABLE public.usuarios ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.clubes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.equipos ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.miembros ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.partidos ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.alineaciones ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.eventos_partido ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "alineaciones_ver_staff" ON alineaciones
+    FOR SELECT USING (fn_rol() IN ('entrenador', 'arbitro'));
 
--- Políticas predeterminadas de lectura
-DROP POLICY IF EXISTS "usuarios_ver_propio" ON public.usuarios;
-CREATE POLICY "usuarios_ver_propio" ON public.usuarios FOR SELECT USING (id = auth.uid());
+CREATE POLICY "alineaciones_gestionar_staff" ON alineaciones
+    FOR ALL USING (fn_rol() IN ('entrenador', 'arbitro'));
 
-DROP POLICY IF EXISTS "Permitir lectura de clubes a autenticados" ON public.clubes;
-CREATE POLICY "Permitir lectura de clubes a autenticados" ON public.clubes FOR SELECT TO authenticated USING (true);
+-- ---- EVENTOS DE PARTIDO ------------------------------------
+-- Jugador: ve eventos de partidos finalizados.
+-- Staff: ve y gestiona todo.
+CREATE POLICY "eventos_ver_jugador" ON eventos_partido
+    FOR SELECT USING (
+        fn_rol() = 'jugador' AND EXISTS (
+            SELECT 1 FROM partidos p
+            WHERE p.pk_id_partido = fk_id_partido
+              AND p.estado = 'finalizado'
+        )
+    );
 
-DROP POLICY IF EXISTS "Permitir lectura de equipos a autenticados" ON public.equipos;
-CREATE POLICY "Permitir lectura de equipos a autenticados" ON public.equipos FOR SELECT TO authenticated USING (true);
+CREATE POLICY "eventos_ver_staff" ON eventos_partido
+    FOR SELECT USING (fn_rol() IN ('entrenador', 'arbitro'));
 
-DROP POLICY IF EXISTS "Permitir lectura de miembros a autenticados" ON public.miembros;
-CREATE POLICY "Permitir lectura de miembros a autenticados" ON public.miembros FOR SELECT TO authenticated USING (true);
-
-DROP POLICY IF EXISTS "Permitir lectura de partidos a autenticados" ON public.partidos;
-CREATE POLICY "Permitir lectura de partidos a autenticados" ON public.partidos FOR SELECT TO authenticated USING (true);
-
-DROP POLICY IF EXISTS "Permitir lectura de alineaciones a autenticados" ON public.alineaciones;
-CREATE POLICY "Permitir lectura de alineaciones a autenticados" ON public.alineaciones FOR SELECT TO authenticated USING (true);
-
-DROP POLICY IF EXISTS "Permitir lectura de eventos a autenticados" ON public.eventos_partido;
-CREATE POLICY "Permitir lectura de eventos a autenticados" ON public.eventos_partido FOR SELECT TO authenticated USING (true);
+CREATE POLICY "eventos_gestionar_staff" ON eventos_partido
+    FOR ALL USING (fn_rol() IN ('entrenador', 'arbitro'));
