@@ -1,54 +1,74 @@
-# 🚀 Guía de Despliegue y Configuración Inicial - NorteGol
+# 🚀 Guía de Despliegue y Configuración Inicial — NorteGol
 
-Este documento describe los pasos técnicos necesarios para preparar el entorno de backend en Supabase, crear el primer usuario administrador (Entrenador) y generar el archivo ejecutable (APK) del proyecto NorteGol.
+Este documento describe los pasos técnicos para configurar el backend en Supabase, aplicar la estructura de la base de datos, crear el primer usuario administrador (Entrenador) y compilar la aplicación móvil en Flutter.
 
 ---
 
-## 🗄️ 1. Ejecución de Migraciones SQL en Supabase
+## 🔑 1. Configuración de Variables de Entorno
 
-El esquema de la base de datos y sus funciones RPC se han estructurado en una serie de migraciones. Para que la aplicación funcione correctamente, deben ejecutarse en orden dentro del **SQL Editor** del panel de Supabase.
+Antes de ejecutar o compilar la aplicación, debes configurar las credenciales de conexión al backend en Supabase:
+
+1. Ubícate en la raíz del proyecto.
+2. Copia o renombra el archivo de plantilla `.env.example` a `.env`:
+   ```bash
+   cp .env.example .env
+    ```
+
+3. Completa los valores de las variables con las llaves entregadas en el paquete adjunto:
+```env
+SUPABASE_URL=tu_supabase_url
+SUPABASE_ANON_KEY=tu_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=tu_service_role_key
+```
+
+---
+
+## 🗄️ 2. Ejecución del Esquema de Base de Datos en Supabase
+
+Si estás desplegando una nueva instancia de Supabase, debes migrar las tablas, funciones RPC y restricciones contenidas en la carpeta `database/`.
 
 ### Pasos para la ejecución:
-1. Ingresa al dashboard de tu proyecto en Supabase.
-2. Dirígete a la sección **SQL Editor** en el menú lateral izquierdo.
-3. Abre un **New Query** y ejecuta los scripts en el siguiente orden estricto:
 
-* **01_schema_inicial.sql:** Crea las extensiones (`uuid-ossp`, `pgcrypto`), los tipos ENUM (`rol_usuario`, `posicion_jugador`, etc.) y las tablas principales (`usuarios`, `clubes`, `equipos`, `miembros`, `partidos`, etc.).
-* **02_triggers_auth.sql:** Instala la función `fn_sync_nuevo_usuario()` y el trigger `tg_sync_auth_usuario` que sincroniza los registros de `auth.users` hacia `public.usuarios`.
-* **03_login_documento.sql:** Agrega la columna `numero_documento` a la tabla usuarios y crea la función RPC `fn_email_por_documento` para permitir el inicio de sesión mediante documento de identidad.
-* **04_rpc_crear_usuario.sql:** Implementa la función `fn_crear_usuario_auth` que permite registrar usuarios directamente en `auth.users` utilizando el encriptado correcto (`extensions.crypt` con factor de costo 10, compatible con GoTrue).
-* **05_ajustes_partidos.sql:** Modifica la tabla `partidos` permitiendo equipos visitantes externos (`nombre_equipo_visitante`) y registrando la `hora_inicio`.
-* **06_politicas_rls.sql:** Habilita el Row Level Security (RLS) y establece las políticas de lectura (`usuarios_ver_propio`) para garantizar la privacidad de los datos.
+1. Ingresa al dashboard de tu proyecto en **Supabase**.
+2. Dirígete a la sección **SQL Editor** en el menú lateral.
+3. Abre un **New Query**, copia todo el contenido del archivo `database/schema.sql` (o ejecuta las migraciones de la carpeta en orden numérico) y presiona **Run**.
 
-> ⚠️ **Nota:** Si experimentas problemas de recursión infinita con las políticas de seguridad durante la configuración inicial, puedes deshabilitar temporalmente el RLS en la tabla usuarios con `ALTER TABLE usuarios DISABLE ROW LEVEL SECURITY;`, realizar las pruebas, y volver a habilitarlo.
+Este script creará:
+
+* Extensiones (`uuid-ossp`, `pgcrypto`) y tipos `ENUM`.
+* Tablas del sistema (`usuarios`, `clubes`, `equipos`, `miembros`, `partidos`, `alineaciones`, `eventos_partido`).
+* Triggers de sincronización automática entre `auth.users` y `public.usuarios`.
+* Funciones RPC (`fn_email_por_documento`, `fn_crear_usuario_auth`).
+* Políticas de seguridad Row Level Security (RLS).
+
+> ⚠️ **Nota:** Si experimentas problemas de recursión o bloqueo durante pruebas locales, puedes deshabilitar temporalmente el RLS en la tabla usuarios mediante `ALTER TABLE usuarios DISABLE ROW LEVEL SECURITY;`.
 
 ---
 
-## 👤 2. Creación del Primer Entrenador (Configuración Manual)
+## 👤 3. Creación del Primer Entrenador (Configuración Manual)
 
-Por diseño de seguridad, todos los usuarios nuevos registrados a través del trigger de sincronización reciben el rol de `jugador`. Para acceder a los módulos de gestión deportiva, es necesario promover manualmente a un usuario al rol de `entrenador`.
+Por seguridad, todo usuario registrado inicialmente obtiene el rol `jugador`. Para acceder a los módulos administrativos y de gestión técnica de NorteGol, se debe promover el primer usuario a `entrenador`.
 
-1. Ve a la sección **Authentication > Users** en Supabase y haz clic en **Add user** -> **Create new user**. 
-2. Ingresa un correo electrónico y una contraseña. (El trigger creará la fila correspondiente en `public.usuarios`).
-3. Ve al **SQL Editor** y ejecuta la siguiente consulta para promover al usuario y asignarle su número de documento (necesario para hacer login en la app):
+1. En el dashboard de Supabase, ve a **Authentication > Users** y haz clic en **Add user** -> **Create new user**.
+2. Registra el correo y contraseña del usuario inicial.
+3. Dirígete al **SQL Editor** y ejecuta la siguiente consulta para asignarle perfil y documento de acceso:
 
 ```sql
--- Promover a entrenador y asignar documento
 UPDATE public.usuarios 
 SET rol = 'entrenador', 
     numero_documento = '123456789',
-    nombre_completo = 'Nombre Apellido' -- Reemplazar por el documento real
-WHERE email = 'correo_del_entrenador@ejemplo.com'; -- Reemplazar por el correo registrado
+    nombre_completo = 'Nombre del Entrenador'
+WHERE email = 'documento@nortegol.com';
 
 ```
 
-A partir de este momento, puedes iniciar sesión en la aplicación móvil ingresando el número de documento y la contraseña. Este entrenador ya tendrá los permisos necesarios para crear clubes, equipos y registrar jugadores.
+Con estas credenciales (número de documento y contraseña), el entrenador podrá iniciar sesión en la app y comenzar a crear clubes, plantillas y partidos.
 
 ---
 
-## 📱 3. Compilación y Generación del APK (Android)
+## 📱 4. Compilación y Generación del APK (Android)
 
-Para generar el instalador de la aplicación para dispositivos Android, asegúrate de tener conectado tu entorno de Flutter y ejecutar los siguientes comandos desde la raíz del proyecto en tu terminal.
+Asegúrate de tener Flutter configurado correctamente en tu sistema antes de generar el instalador final.
 
 ### Limpieza e instalación de dependencias:
 
@@ -58,18 +78,24 @@ flutter pub get
 
 ```
 
-### Generación del Release:
+### Compilación del Release (Obfuscado con variables):
+
+Para compilar la versión final de producción ocultando símbolos de depuración y pasando las credenciales por línea de comandos:
 
 ```bash
-flutter build apk --release
+flutter build apk \
+  --release \
+  --obfuscate \
+  --split-debug-info=./debug_info \
+  --dart-define=SUPABASE_URL="[https://tu-proyecto.supabase.co](https://tu-proyecto.supabase.co)" \
+  --dart-define=SUPABASE_ANON_KEY="tu_anon_key_aqui"
+   --dart-define=SUPABASE_SERVICE_ROLE_KEY="tu_service_role_key_aqui"
 
 ```
 
-> **Nota técnica:** Este proyecto está configurado para requerir **Gradle 8.14.0+** y **Android NDK 27.0+** (específicamente la versión `27.0.12077973`). Si el compilador arroja un error de NDK, asegúrate de que tu archivo `android/app/build.gradle.kts` (o `build.gradle`) tenga especificada la versión: `ndkVersion = "27.0.12077973"`.
+> **Requisitos del entorno:** Este proyecto requiere **Gradle 8.14.0+** y **Android NDK 27.0+** (`ndkVersion = "27.0.12077973"` en `android/app/build.gradle.kts`).
 
-### Ubicación del APK:
+### Ubicación del archivo ejecutable:
 
-Una vez finalizado el proceso de compilación, el archivo instalable se encontrará en la siguiente ruta:
+El APK generado se encontrará listo para su distribución e instalación en:
 `build/app/outputs/flutter-apk/app-release.apk`
-
-Este archivo `.apk` puede ser transferido a cualquier dispositivo Android físico para su instalación y evaluación.
