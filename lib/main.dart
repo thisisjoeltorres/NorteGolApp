@@ -19,10 +19,17 @@ Future<void> main() async {
   await SharedPrefs().init();
 
   // Inicializar Supabase
+  // Para desarrollo, utilizar estas variables.
   await Supabase.initialize(
     url:     dotenv.env['SUPABASE_URL']!,
     anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
+
+  // Para el build, utilizar estas.
+  // await Supabase.initialize(
+  //   url: const String.fromEnvironment('SUPABASE_URL'),
+  //   anonKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
+  // );
 
   // Bloquear orientación a portrait
   await SystemChrome.setPreferredOrientations([
