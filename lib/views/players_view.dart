@@ -181,25 +181,28 @@ class _PlayersViewState extends State<PlayersView> {
                   );
                 }
 
-                return ListView.separated(
-                  itemCount: jugadores.length,
-                  separatorBuilder: (_, __) => VerticalSpacing(8),
-                  itemBuilder: (context, index) {
-                    final j = jugadores[index];
-                    final equipo = j['equipos'];
-                    final teamName = equipo?['nombre_equipo'] as String? ?? AppLocalizations.of(context)!.noTeam;
-
-                    return PlayerCard(
-                      onCardTap:    () {},
-                      onEditTap:    () => _abrirFormulario(playerData: j),
-                      onDeleteTap:  () => _confirmarEliminar(j),
-                      playerName:   j['nombre'] as String,
-                      playerNumber: j['numero_dorsal']?.toString() ?? '—',
-                      teamName:     teamName,
-                      position:     _labelPosicion(j['posicion'] as String?),
-                      enabled:      j['fk_usuario'] != null,
-                    );
-                  },
+                return RefreshIndicator(
+                  onRefresh: () async => _cargarJugadores(),
+                  child: ListView.separated(
+                    itemCount: jugadores.length,
+                    separatorBuilder: (_, __) => VerticalSpacing(8),
+                    itemBuilder: (context, index) {
+                      final j = jugadores[index];
+                      final equipo = j['equipos'];
+                      final teamName = equipo?['nombre_equipo'] as String? ?? AppLocalizations.of(context)!.noTeam;
+                  
+                      return PlayerCard(
+                        onCardTap:    () {},
+                        onEditTap:    () => _abrirFormulario(playerData: j),
+                        onDeleteTap:  () => _confirmarEliminar(j),
+                        playerName:   j['nombre'] as String,
+                        playerNumber: j['numero_dorsal']?.toString() ?? '—',
+                        teamName:     teamName,
+                        position:     _labelPosicion(j['posicion'] as String?),
+                        enabled:      j['fk_usuario'] != null,
+                      );
+                    },
+                  ),
                 );
               },
             ),

@@ -29,7 +29,6 @@ class _MatchSetupViewState extends State<MatchSetupView> {
   @override
   void initState() {
     super.initState();
-    _verificarPartidoActivo();
     _cargarEquipos();
   }
 
@@ -37,19 +36,6 @@ class _MatchSetupViewState extends State<MatchSetupView> {
   void dispose() {
     _nombreRivalCtrl.dispose();
     super.dispose();
-  }
-
-  Future<void> _verificarPartidoActivo() async {
-    final activo = await _service.hayPartidoEnCurso();
-    if (!mounted) return;
-    if (activo) {
-      // Ya hay un partido en curso — ir directo al LiveMatchView
-      final partido = await _service.obtenerPartidoEnCurso();
-      if (!mounted || partido == null) return;
-      Navigator.of(context).pushReplacement(
-        CustomPageRoute(LiveMatchView(partido: partido)),
-      );
-    }
   }
 
   Future<void> _cargarEquipos() async {

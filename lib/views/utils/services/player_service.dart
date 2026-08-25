@@ -12,8 +12,14 @@ class PlayerService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
   // URL base del proyecto (sin /rest/v1)
+
+  // Para desarrollo, utilizar estas variables.
   String get _projectUrl => dotenv.env['SUPABASE_URL']!;
   String get _serviceKey => dotenv.env['SUPABASE_SERVICE_ROLE_KEY']!;
+
+  // Para el build, usar estas.
+  // String get _projectUrl => const String.fromEnvironment('SUPABASE_URL');
+  // String get _serviceKey => const String.fromEnvironment('SUPABASE_SERVICE_ROLE_KEY');
 
   String _generarPassword() {
     const upper  = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
