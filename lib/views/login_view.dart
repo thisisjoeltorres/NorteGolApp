@@ -28,12 +28,18 @@ class _LoginViewState extends State<LoginView> {
   @override
   void initState() {
     super.initState();
-    _documentController.addListener(() => setState(() {}));
-    _passwordController.addListener(() => setState(() {}));
+    _documentController.addListener(_actualizarEstadoBoton);
+    _passwordController.addListener(_actualizarEstadoBoton);
+  }
+
+  void _actualizarEstadoBoton() {
+    setState(() {}); // Esto solo refresca el estado para prender/apagar el botón
   }
 
   @override
   void dispose() {
+    _documentController.removeListener(_actualizarEstadoBoton);
+    _passwordController.removeListener(_actualizarEstadoBoton);
     _documentController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -148,7 +154,7 @@ class _LoginViewState extends State<LoginView> {
                 padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 24.0),
                 child: Center(
                   child: Form(
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    autovalidateMode: AutovalidateMode.disabled,
                     key: _formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -261,7 +267,7 @@ class _LoginViewState extends State<LoginView> {
                           isLoading:       _isLoading,
                           onButtonPressed: _handleLogin,
                           isButtonEnabled: !_isLoading &&
-                              _documentController.text.isNotEmpty &&
+                              _documentController.text.trim().isNotEmpty &&
                               _passwordController.text.isNotEmpty,
                         ),
                       ],
