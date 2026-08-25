@@ -89,6 +89,7 @@ flutter build apk \
   --split-debug-info=./debug_info \
   --dart-define=SUPABASE_URL="[https://tu-proyecto.supabase.co](https://tu-proyecto.supabase.co)" \
   --dart-define=SUPABASE_ANON_KEY="tu_anon_key_aqui"
+   --dart-define=SUPABASE_SERVICE_ROLE_KEY="tu_service_role_key_aqui"
 
 ```
 
