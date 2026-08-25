@@ -296,5 +296,6 @@
   "yellowCards": "T. Amarillas",
   "redCards": "T. Rojas",
   "bmi": "IMC",
-  "classification": "Clasificación"
+  "classification": "Clasificación",
+  "continueMatch": "Continuar partido"
 }

@@ -36,7 +36,8 @@ Por diseño de seguridad, todos los usuarios nuevos registrados a través del tr
 -- Promover a entrenador y asignar documento
 UPDATE public.usuarios 
 SET rol = 'entrenador', 
-    numero_documento = '123456789' -- Reemplazar por el documento real
+    numero_documento = '123456789',
+    nombre_completo = 'Nombre Apellido' -- Reemplazar por el documento real
 WHERE email = 'correo_del_entrenador@ejemplo.com'; -- Reemplazar por el correo registrado
 
 ```

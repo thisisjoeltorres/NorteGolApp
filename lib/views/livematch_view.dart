@@ -4,6 +4,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:nortegol_app/views/components/team_item.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:nortegol_app/views/utils/services/match_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LiveMatchView extends StatefulWidget {
   final Map<String, dynamic> partido;
@@ -520,6 +521,16 @@ class _LiveMatchViewState extends State<LiveMatchView> {
         }
       }
 
+      await Supabase.instance.client
+          .from('alineaciones')
+          .upsert({
+        'fk_id_partido':  _idPartido,
+        'fk_id_miembro':  idMiembro,
+        'fk_id_equipo':   idEquipo,
+        'es_titular':     false,
+        'minuto_entrada': 0,
+      }, onConflict: 'fk_id_partido,fk_id_miembro');
+
       await _cargarEventos();
     } catch (e) {
       if (!mounted) return;
@@ -647,6 +658,12 @@ class _LiveMatchViewState extends State<LiveMatchView> {
         tiempoFinalSegundos: _segundos,
       );
       if (!mounted) return;
+
+      await Supabase.instance.client
+          .from('alineaciones')
+          .update({'minuto_salida': _minutoActual})
+          .eq('fk_id_partido', _idPartido);
+
       Navigator.of(context).pop(); // Vuelve al dashboard
     } catch (e) {
       setState(() => _finalizando = false);
