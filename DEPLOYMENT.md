@@ -58,7 +58,7 @@ UPDATE public.usuarios
 SET rol = 'entrenador', 
     numero_documento = '123456789',
     nombre_completo = 'Nombre del Entrenador'
-WHERE email = 'correo_registrado@ejemplo.com';
+WHERE email = 'documento@nortegol.com';
 
 ```
 
