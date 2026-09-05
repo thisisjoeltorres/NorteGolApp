@@ -296,5 +296,6 @@
   "yellowCards": "Y. Cards",
   "redCards": "R. Cards",
   "bmi": "BMI",
-  "classification": "Classification"
+  "classification": "Classification",
+  "continueMatch": "Continue match"
 }

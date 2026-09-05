@@ -3,9 +3,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:gallery_saver_plus/gallery_saver.dart';
+import 'package:image/image.dart' as img;
 import 'package:nortegol_app/views/components/primary_button.dart';
 import 'package:nortegol_app/views/styles/spaces.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -27,8 +30,9 @@ class PlayerCredentialsView extends StatefulWidget {
 
 class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
   // Key del widget que queremos capturar como imagen
-  final GlobalKey _captureKey = GlobalKey();
+  final ScreenshotController _screenshotController = ScreenshotController();
   bool _capturando = false;
+  bool _passwordVisible = false;
 
   String get _documento => widget.email.split('@').first;
 
@@ -57,44 +61,49 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
 
   // Capturar la tarjeta como PNG y compartir
   Future<void> _guardarComoImagen() async {
-    setState(() => _capturando = true);
+    setState(() {
+      _capturando = true;
+      _passwordVisible = true; // Forzamos visibilidad de la contraseña
+    });
 
     try {
-      // Esperar un frame para que el estado se pinte
-      await Future.delayed(const Duration(milliseconds: 100));
+      // Esperar un momento para que el estado se pinte con la contraseña visible
+      await Future.delayed(const Duration(milliseconds: 300));
 
-      final boundary = _captureKey.currentContext?.findRenderObject()
-      as RenderRepaintBoundary?;
+      final bytes = await _screenshotController.capture(pixelRatio: 3.0);
+      if (bytes == null) { _snack('Error al generar la imagen.'); return; }
 
-      if (boundary == null) {
-        _snack(AppLocalizations.of(context)!.errorScreenshot);
-        return;
-      }
+      // Procesamos la imagen con el paquete 'image' para asegurar que mantenga
+      // la orientación correcta y no sufra inversiones raras de búfer.
+      final decodedImage = img.decodeImage(bytes);
 
-      // Capturar con resolución x3 para que se vea nítido al compartir
-      final image = await boundary.toImage(pixelRatio: 3.0);
-      final byteData =
-      await image.toByteData(format: ui.ImageByteFormat.png);
-
-      if (byteData == null) {
+      if (decodedImage == null) {
         _snack(AppLocalizations.of(context)!.errorImage);
         return;
       }
 
-      final bytes = byteData.buffer.asUint8List();
+      // Codificamos de nuevo a PNG limpio
+      final fixedBytes = Uint8List.fromList(img.encodePng(decodedImage));
 
-      // Guardar en directorio temporal
-      final dir     = await getTemporaryDirectory();
-      final archivo = File('${dir.path}/credenciales_$_documento.png');
-      await archivo.writeAsBytes(bytes);
+      // Guardar en un archivo temporal
+      final dir = await getTemporaryDirectory();
+      final filePath = '${dir.path}/credenciales_$_documento.png';
+      final file = File(filePath);
+      await file.writeAsBytes(fixedBytes);
+
+      // Usar GallerySaverPlus para almacenar la imagen limpia en el dispositivo
+      final bool? success = await GallerySaver.saveImage(
+        file.path,
+        albumName: "NorteGol",
+      );
 
       if (!mounted) return;
 
-      // Abrir share sheet con la imagen
-      await Share.shareXFiles(
-        [XFile(archivo.path, mimeType: 'image/png')],
-        subject: 'Credenciales NorteGol | ${widget.nombreJugador}',
-      );
+      if (success == true) {
+        _snack('Imagen guardada en la galería exitosamente');
+      } else {
+        _snack('Error al guardar la imagen en la galería');
+      }
     } catch (e) {
       if (!mounted) return;
       _snack('${AppLocalizations.of(context)!.errorCapture}: $e');
@@ -219,8 +228,8 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                       VerticalSpacing(24.0),
 
                       // Tarjeta capturable
-                      RepaintBoundary(
-                        key: _captureKey,
+                      Screenshot(
+                        controller: _screenshotController,
                         child: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(20),
@@ -283,6 +292,8 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
                                 valor: widget.password,
                                 hint: '(${AppLocalizations.of(context)!.generatedAutomatically})',
                                 esPassword: true,
+                                isVisible: _passwordVisible,
+                                onToggle: () => setState(() => _passwordVisible = !_passwordVisible),
                               ),
 
                               VerticalSpacing(16.0),
@@ -370,29 +381,26 @@ class _PlayerCredentialsViewState extends State<PlayerCredentialsView> {
 }
 
 // Fila de credencial con toggle de visualizar
-class _CredencialRow extends StatefulWidget {
+class _CredencialRow extends StatelessWidget {
   final String label;
   final String valor;
   final String hint;
   final bool   esPassword;
+  final bool   isVisible;
+  final VoidCallback? onToggle;
 
   const _CredencialRow({
     required this.label,
     required this.valor,
     required this.hint,
     this.esPassword = false,
+    this.isVisible = true,
+    this.onToggle,
   });
 
   @override
-  State<_CredencialRow> createState() => _CredencialRowState();
-}
-
-class _CredencialRowState extends State<_CredencialRow> {
-  bool _visible = false;
-
-  @override
   Widget build(BuildContext context) {
-    final mostrar = !widget.esPassword || _visible;
+    final mostrar = !esPassword || isVisible;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,8 +409,8 @@ class _CredencialRowState extends State<_CredencialRow> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (widget.label.isNotEmpty)
-                Text(widget.label,
+              if (label.isNotEmpty)
+                Text(label,
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
@@ -412,7 +420,7 @@ class _CredencialRowState extends State<_CredencialRow> {
                             .withOpacity(0.45))),
               VerticalSpacing(4.0),
               Text(
-                mostrar ? widget.valor : '••••••••••',
+                mostrar ? valor : '••••••••••',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -421,8 +429,8 @@ class _CredencialRowState extends State<_CredencialRow> {
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              if (widget.hint.isNotEmpty)
-                Text(widget.hint,
+              if (hint.isNotEmpty)
+                Text(hint,
                     style: TextStyle(
                         fontSize: 11,
                         color: Theme.of(context)
@@ -432,11 +440,11 @@ class _CredencialRowState extends State<_CredencialRow> {
             ],
           ),
         ),
-        if (widget.esPassword)
+        if (esPassword)
           GestureDetector(
-            onTap: () => setState(() => _visible = !_visible),
+            onTap: onToggle,
             child: Icon(
-              _visible
+              isVisible
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
               size: 20,
