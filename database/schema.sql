@@ -259,19 +259,26 @@ CREATE OR REPLACE FUNCTION public.fn_sync_nuevo_usuario() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
+DECLARE
+    v_documento text;
 BEGIN
+    -- Vamos a extraer el documento cortando todo lo que este antes del '@'.
+    v_documento := split_part(NEW.email, '@', 1);
+
+    -- Insertamos el usuario ya con el documento extraído del correo
     INSERT INTO public.usuarios (id, email, nombre_completo, rol, numero_documento)
     VALUES (
         NEW.id,
         NEW.email,
-        COALESCE(NEW.raw_user_meta_data->>'nombre_completo', split_part(NEW.email, '@', 1)),
+        COALESCE(NEW.raw_user_meta_data->>'nombre_completo', v_documento),
         COALESCE((NEW.raw_user_meta_data->>'rol')::rol_usuario, 'jugador'),
-        NEW.raw_user_meta_data->>'numero_documento'
+        v_documento
     )
     ON CONFLICT (id) DO UPDATE SET
         nombre_completo = EXCLUDED.nombre_completo,
         rol = EXCLUDED.rol,
-        numero_documento = COALESCE(EXCLUDED.numero_documento, public.usuarios.numero_documento);
+        numero_documento = EXCLUDED.numero_documento;
+
     RETURN NEW;
 END;
 $$;
@@ -346,6 +353,7 @@ ORDER BY p.fecha_hora DESC
 LIMIT 10;
 
 -- ── Row Level Security (RLS) ──────────────────────────────────
+-- 1. Activar RLS en las tablas (incluyendo usuarios)
 ALTER TABLE public.usuarios        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.clubes          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.equipos         ENABLE ROW LEVEL SECURITY;
@@ -353,6 +361,10 @@ ALTER TABLE public.miembros        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.partidos        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.alineaciones    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.eventos_partido ENABLE ROW LEVEL SECURITY;
+
+-- 2. Cambiar las vistas a SECURITY INVOKER (para que respeten el RLS del usuario que las consulta)
+ALTER VIEW public.v_estadisticas_miembro SET (security_invoker = true);
+ALTER VIEW public.v_partidos_recientes SET (security_invoker = true);
 
 -- usuarios (Políticas actualizadas para permitir edición por Entrenador)
 CREATE POLICY usuarios_ver_todos ON public.usuarios
