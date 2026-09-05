@@ -21,6 +21,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
   bool  get isEditing => widget.playerData != null;
 
   // Controladores
+  late final TextEditingController _passwordTempCtrl;
   late final TextEditingController _documentoCtrl;
   late final TextEditingController _nombreCtrl;
   late final TextEditingController _dorsalCtrl;
@@ -54,6 +55,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
   void initState() {
     super.initState();
     final d = widget.playerData;
+    _passwordTempCtrl    = TextEditingController(text: d?['password_temporal']?.toString() ?? '');
     _documentoCtrl       = TextEditingController(text: d?['numero_documento'] ?? '');
     _nombreCtrl          = TextEditingController(text: d?['nombre'] ?? '');
     _dorsalCtrl          = TextEditingController(text: d?['numero_dorsal']?.toString() ?? '');
@@ -82,7 +84,7 @@ class _PlayerFormViewState extends State<PlayerFormView> {
   @override
   void dispose() {
     for (final c in [
-      _documentoCtrl, _nombreCtrl, _dorsalCtrl,
+      _passwordTempCtrl, _documentoCtrl, _nombreCtrl, _dorsalCtrl,
       _masaCtrl, _tallaCtrl, _edadCtrl, _fcReposoCtrl,
       _presionCtrl, _saturacionCtrl, _grasaCtrl, _cinturaCtrl,
       _fuerzaDerCtrl, _fuerzaIzqCtrl, _flexCtrl,
@@ -253,6 +255,16 @@ class _PlayerFormViewState extends State<PlayerFormView> {
                 inputType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               ),
+              // Nota: Es de vital importancia migrar a un metodo más seguro durante la fase de Implementación. Esto es exclusivamente temporal.
+              if (isEditing && _passwordTempCtrl.text.isNotEmpty) ...[
+                VerticalSpacing(12),
+                _Field(
+                  label: AppLocalizations.of(context)!.temporaryAccessPassword,
+                  hint:  '',
+                  ctrl:  _passwordTempCtrl,
+                  enabled: false, // Lo hace de solo lectura, no se puede editar
+                ),
+              ],
               VerticalSpacing(12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

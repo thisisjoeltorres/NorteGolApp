@@ -193,7 +193,41 @@ class _PlayersViewState extends State<PlayersView> {
                   
                       return PlayerCard(
                         onCardTap:    () {},
-                        onEditTap:    () => _abrirFormulario(playerData: j),
+                        onEditTap: () {
+                          final pass = j['password_temporal'] as String?;
+                          if (pass != null) {
+                            showDialog(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: Text(j['nombre'] as String),
+                                content: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Usuario: ${j['numero_documento']}'),
+                                    const SizedBox(height: 8),
+                                    Text('Contraseña: $pass'),
+                                  ],
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(ctx).pop(),
+                                    child: const Text('Cerrar'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.of(ctx).pop();
+                                      _abrirFormulario(playerData: j);
+                                    },
+                                    child: const Text('Editar jugador'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          } else {
+                            _abrirFormulario(playerData: j);
+                          }
+                        },
                         onDeleteTap:  () => _confirmarEliminar(j),
                         playerName:   j['nombre'] as String,
                         playerNumber: j['numero_dorsal']?.toString() ?? '—',

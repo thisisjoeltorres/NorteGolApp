@@ -103,6 +103,7 @@ class PlayerService {
       'numero_documento': numeroDocumento,
       'nombre':           nombre,
       'fk_usuario':       nuevoUserId,
+      'password_temporal': password,
       if (numeroDorsal  != null) 'numero_dorsal': numeroDorsal,
       if (posicion      != null) 'posicion':       posicion,
       if (masaCorporal  != null) 'masa_corporal':  masaCorporal,
@@ -140,6 +141,7 @@ class PlayerService {
           posicion,
           fk_id_equipo,
           fk_usuario,
+          password_temporal,
           equipos ( nombre_equipo, clubes ( nombre_club ) )
         ''')
         .order('nombre', ascending: true);

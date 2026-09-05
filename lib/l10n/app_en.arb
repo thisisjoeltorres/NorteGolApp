@@ -297,5 +297,6 @@
   "redCards": "R. Cards",
   "bmi": "BMI",
   "classification": "Classification",
-  "continueMatch": "Continue match"
+  "continueMatch": "Continue match",
+  "temporaryAccessPassword": "Password (Temporary)"
 }

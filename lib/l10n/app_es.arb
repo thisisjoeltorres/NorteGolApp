@@ -297,5 +297,6 @@
   "redCards": "T. Rojas",
   "bmi": "IMC",
   "classification": "Clasificación",
-  "continueMatch": "Continuar partido"
+  "continueMatch": "Continuar partido",
+  "temporaryAccessPassword": "Contraseña (Temporal)"
 }
