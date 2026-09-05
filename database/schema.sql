@@ -113,6 +113,7 @@ CREATE TABLE public.miembros (
     clasificacion_esfuerzo       character varying(50),
     recuperacion_post_esfuerzo_fc numeric(5,2),
     porcentaje_recuperacion      numeric(5,2),
+    password_temporal            text,
     created_at                   timestamp with time zone DEFAULT now(),
     updated_at                   timestamp with time zone DEFAULT now()
 );
